@@ -1,0 +1,27 @@
+@model Shiny.Web.ViewModels.DatabaseStatusViewModel
+@{
+    ViewData["Title"] = "État de la base de données";
+}
+
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+@if (Model.CanConnect)
+{
+    <div class="alert alert-success">Connexion à MySQL réussie.</div>
+    <p>Produits enregistrés : <strong>@Model.ProductCount</strong></p>
+    <h2 class="h5">Catégories (@Model.Categories.Count)</h2>
+    <ul class="list-group">
+        @foreach (var category in Model.Categories)
+        {
+            <li class="list-group-item">@category</li>
+        }
+    </ul>
+}
+else
+{
+    <div class="alert alert-danger">
+        <p class="mb-1">Impossible de lire la base de données.</p>
+        <code>@Model.ErrorMessage</code>
+    </div>
+    <p>Vérifiez que MySQL est démarré, que la chaîne de connexion est correcte et que la migration a été appliquée.</p>
+}
