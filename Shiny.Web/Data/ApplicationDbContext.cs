@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Shiny.Web.Models.Entities;
 
 namespace Shiny.Web.Data;
 
-public class ApplicationDbContext : DbContext
+// IdentityDbContext ajoute les tables des utilisateurs et des rôles (AspNet*).
+public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
         : base(options)
@@ -17,6 +19,7 @@ public class ApplicationDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // Obligatoire : configure les tables Identity.
         base.OnModelCreating(modelBuilder);
 
         // Charge automatiquement toutes les classes de Data/Configurations.
