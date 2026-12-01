@@ -1,52 +1,79 @@
+@{
+    var routeController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var routeAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var onHome = routeController == "Home" && routeAction == "Index";
+    var onPrivacy = routeController == "Home" && routeAction == "Privacy";
+}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - SHINY</title>
-    <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Shiny.Web.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/shiny-theme.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
+<body class="d-flex flex-column min-vh-100">
+    <a class="visually-hidden-focusable" href="#main-content">Aller au contenu</a>
+
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg bg-white border-bottom">
+            <div class="container">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">SHINY</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Afficher le menu">
+
+                <button class="navbar-toggler" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false"
+                        aria-label="Afficher le menu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Accueil</a>
+                            <a class="nav-link @(onHome ? "active" : "")" aria-current="@(onHome ? "page" : null)"
+                               asp-area="" asp-controller="Home" asp-action="Index">Accueil</a>
                         </li>
+                        @* Modules des parties suivantes : simples espaces réservés, sans lien. *@
+                        <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Boutique</span></li>
+                        <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Catégories</span></li>
+                        <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Promotions</span></li>
+                        <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Contact</span></li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Confidentialité</a>
+                            <a class="nav-link @(onPrivacy ? "active" : "")" aria-current="@(onPrivacy ? "page" : null)"
+                               asp-area="" asp-controller="Home" asp-action="Privacy">Confidentialité</a>
                         </li>
                     </ul>
-                    <partial name="_LoginPartial" />
+
+                    <form class="d-flex my-2 my-lg-0 me-lg-3" role="search" onsubmit="return false;">
+                        <label for="site-search" class="visually-hidden">Rechercher un produit</label>
+                        <input id="site-search" class="form-control form-control-sm shiny-search" type="search"
+                               placeholder="Rechercher (bientôt)" disabled />
+                    </form>
+
+                    <ul class="navbar-nav align-items-lg-center">
+                        <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Panier</span></li>
+                        <partial name="_LoginPartial" />
+                    </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @if (TempData["AccountMessage"] is string accountMessage)
-            {
-                <div class="alert alert-success" role="status">@accountMessage</div>
-            }
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - SHINY - <a asp-area="" asp-controller="Home" asp-action="Privacy">Confidentialité</a>
-        </div>
-    </footer>
+    <main id="main-content" class="container py-4 flex-grow-1">
+        @if (TempData["AccountMessage"] is string accountMessage)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="status">
+                @accountMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <partial name="_PublicFooter" />
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

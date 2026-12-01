@@ -39,6 +39,10 @@ app.UseAuthentication(); // doit précéder UseAuthorization
 app.UseAuthorization();
 
 app.MapStaticAssets();
+// --- Area Admin (partie 2, Étudiant B) : doit précéder la route par défaut ---
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
 
 app.MapControllerRoute(
     name: "default",

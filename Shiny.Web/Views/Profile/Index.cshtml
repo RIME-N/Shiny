@@ -1,0 +1,53 @@
+@model Shiny.Web.ViewModels.ProfileViewModel
+@{
+    ViewData["Title"] = "Mon profil";
+    string Show(string? value) => string.IsNullOrWhiteSpace(value) ? "Non renseigné" : value;
+    var gender = Model.Gender switch
+    {
+        Shiny.Web.Models.Entities.Gender.Female => "Femme",
+        Shiny.Web.Models.Entities.Gender.Male => "Homme",
+        _ => "Non précisé"
+    };
+    var birthDate = Model.DateOfBirth?.ToString("dd/MM/yyyy") ?? "Non renseignée";
+}
+
+<h1 class="h3 mb-4">Mon profil</h1>
+
+<div class="card shiny-card">
+    <div class="card-body p-4">
+        <h2 class="h6 text-uppercase text-muted mb-3">Informations personnelles</h2>
+        <dl class="row mb-4">
+            <dt class="col-sm-4">Nom</dt>
+            <dd class="col-sm-8">@Model.FirstName @Model.LastName</dd>
+
+            <dt class="col-sm-4">E-mail</dt>
+            <dd class="col-sm-8">@Model.Email</dd>
+
+            <dt class="col-sm-4">Téléphone</dt>
+            <dd class="col-sm-8">@Show(Model.PhoneNumber)</dd>
+
+            <dt class="col-sm-4">Date de naissance</dt>
+            <dd class="col-sm-8">@birthDate</dd>
+
+            <dt class="col-sm-4">Sexe</dt>
+            <dd class="col-sm-8">@gender</dd>
+        </dl>
+
+        <h2 class="h6 text-uppercase text-muted mb-3">Adresse</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Adresse</dt>
+            <dd class="col-sm-8">@Show(Model.ProfileAddress)</dd>
+
+            <dt class="col-sm-4">Ville</dt>
+            <dd class="col-sm-8">@Show(Model.City)</dd>
+
+            <dt class="col-sm-4">Gouvernorat</dt>
+            <dd class="col-sm-8">@Show(Model.Region)</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mt-3">
+    <a class="btn btn-primary" asp-action="Edit">Modifier mon profil</a>
+    <a class="btn btn-outline-secondary" asp-action="ChangePassword">Changer mon mot de passe</a>
+</div>
