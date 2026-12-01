@@ -1,0 +1,92 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Inscription";
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="mb-1">Créer un compte</h1>
+        <p class="text-muted">Les champs marqués d'un * sont obligatoires.</p>
+
+        <form asp-action="Register" asp-route-returnUrl="@returnUrl" method="post" class="row g-3">
+            <div asp-validation-summary="ModelOnly" class="text-danger col-12"></div>
+
+            <div class="col-md-6">
+                <label asp-for="FirstName" class="form-label"></label> *
+                <input asp-for="FirstName" class="form-control" autocomplete="given-name" />
+                <span asp-validation-for="FirstName" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="LastName" class="form-label"></label> *
+                <input asp-for="LastName" class="form-control" autocomplete="family-name" />
+                <span asp-validation-for="LastName" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label"></label> *
+                <input asp-for="Email" class="form-control" autocomplete="email" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="PhoneNumber" class="form-label"></label> *
+                <input asp-for="PhoneNumber" type="tel" class="form-control" autocomplete="tel" />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Password" class="form-label"></label> *
+                <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                <div class="form-text">8 caractères minimum, avec majuscule, minuscule, chiffre et caractère spécial.</div>
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ConfirmPassword" class="form-label"></label> *
+                <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="ProfileAddress" class="form-label"></label> *
+                <input asp-for="ProfileAddress" class="form-control" autocomplete="street-address" />
+                <span asp-validation-for="ProfileAddress" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="City" class="form-label"></label> *
+                <input asp-for="City" class="form-control" autocomplete="address-level2" />
+                <span asp-validation-for="City" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Region" class="form-label"></label> *
+                <select asp-for="Region" asp-items="@(new SelectList(Governorates.All))" class="form-select">
+                    <option value="">Choisir…</option>
+                </select>
+                <span asp-validation-for="Region" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="DateOfBirth" class="form-label"></label> <span class="text-muted">(facultatif)</span>
+                <input asp-for="DateOfBirth" class="form-control" autocomplete="bday" />
+                <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Gender" class="form-label"></label> <span class="text-muted">(facultatif)</span>
+                <select asp-for="Gender" asp-items="Html.GetEnumSelectList<Shiny.Web.Models.Entities.Gender>()" class="form-select">
+                    <option value="">Non précisé</option>
+                </select>
+                <span asp-validation-for="Gender" class="text-danger"></span>
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Créer mon compte</button>
+            </div>
+        </form>
+
+        <p class="mt-3">Déjà inscrit(e) ? <a asp-action="Login" asp-route-returnUrl="@returnUrl">Se connecter</a></p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

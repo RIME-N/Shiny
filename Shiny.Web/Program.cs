@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Shiny.Web.Data;
+using Shiny.Web.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +21,9 @@ var serverVersion = new MySqlServerVersion(
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseMySql(connectionString, serverVersion));
 
+// --- Comptes, rôles et cookie de connexion (partie 2) ---
+builder.Services.AddShinyIdentity();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -31,6 +35,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication(); // doit précéder UseAuthorization
 app.UseAuthorization();
 
 app.MapStaticAssets();
@@ -39,5 +44,8 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+// Crée les rôles et l'administrateur initial s'ils manquent.
+await app.SeedIdentityAsync();
 
 app.Run();

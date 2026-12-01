@@ -27,12 +27,17 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Confidentialité</a>
                         </li>
                     </ul>
+                    <partial name="_LoginPartial" />
                 </div>
             </div>
         </nav>
     </header>
     <div class="container">
         <main role="main" class="pb-3">
+            @if (TempData["AccountMessage"] is string accountMessage)
+            {
+                <div class="alert alert-success" role="status">@accountMessage</div>
+            }
             @RenderBody()
         </main>
     </div>
