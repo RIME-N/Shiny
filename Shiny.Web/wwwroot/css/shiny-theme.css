@@ -1,0 +1,116 @@
+/* Charte SHINY : chargé après Bootstrap et site.css. Les couleurs se changent ici, en une ligne. */
+:root {
+    --shiny-cream: #fdf8f4;
+    --shiny-blush: #fbd3e0;
+    --shiny-beige: #efe4d8;
+    --shiny-ink: #2b2024;
+    --shiny-rose: #a3245c;
+    --shiny-rose-dark: #861c4a;
+    --shiny-gold: #b8924a;
+
+    /* Bootstrap 5.3 : liens, couleur principale, fond et texte */
+    --bs-body-bg: var(--shiny-cream);
+    --bs-body-color: var(--shiny-ink);
+    --bs-primary: #a3245c;
+    --bs-primary-rgb: 163, 36, 92;
+    --bs-link-color: #a3245c;
+    --bs-link-color-rgb: 163, 36, 92;
+    --bs-link-hover-color: #861c4a;
+    --bs-link-hover-color-rgb: 134, 28, 74;
+    --bs-focus-ring-color: rgba(163, 36, 92, .25);
+}
+
+/* ---------- Navigation publique ---------- */
+.navbar {
+    --bs-navbar-color: var(--shiny-ink);
+    --bs-navbar-hover-color: var(--shiny-rose);
+    --bs-navbar-active-color: var(--shiny-rose);
+    --bs-navbar-disabled-color: rgba(43, 32, 36, .4);
+}
+.navbar-nav .nav-link {
+    white-space: nowrap;
+}
+.navbar-nav .nav-link.active {
+    font-weight: 600;
+}
+.shiny-search {
+    width: 100%;
+}
+@media (min-width: 992px) {
+    .shiny-search {
+        width: 9.5rem;
+    }
+}
+.navbar .nav-link.btn-link {
+    text-decoration: none;
+}
+
+/* ---------- Boutons ---------- */
+.btn-primary {
+    --bs-btn-bg: var(--shiny-rose);
+    --bs-btn-border-color: var(--shiny-rose);
+    --bs-btn-hover-bg: var(--shiny-rose-dark);
+    --bs-btn-hover-border-color: var(--shiny-rose-dark);
+    --bs-btn-active-bg: var(--shiny-rose-dark);
+    --bs-btn-active-border-color: var(--shiny-rose-dark);
+    --bs-btn-disabled-bg: var(--shiny-rose);
+    --bs-btn-disabled-border-color: var(--shiny-rose);
+    --bs-btn-focus-shadow-rgb: 163, 36, 92;
+}
+
+/* ---------- Formulaires ---------- */
+.form-control:focus,
+.form-select:focus {
+    border-color: #c25a87;
+    box-shadow: 0 0 0 .2rem rgba(163, 36, 92, .2);
+}
+.form-check-input:checked {
+    background-color: var(--shiny-rose);
+    border-color: var(--shiny-rose);
+}
+.form-check-input:focus {
+    border-color: #c25a87;
+    box-shadow: 0 0 0 .2rem rgba(163, 36, 92, .2);
+}
+
+/* Messages de validation ASP.NET : le résumé vide ne doit pas s'afficher */
+.validation-summary-valid {
+    display: none;
+}
+.validation-summary-errors ul {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+.field-validation-error {
+    display: block;
+    font-size: .875em;
+    margin-top: .25rem;
+}
+.input-validation-error {
+    border-color: var(--bs-form-invalid-border-color, #dc3545);
+}
+
+/* ---------- Cartes ---------- */
+.shiny-card {
+    background: #fff;
+    border: 1px solid var(--shiny-beige);
+    border-radius: 1rem;
+    box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .04);
+}
+
+/* ---------- Pied de page ---------- */
+.shiny-footer {
+    background: var(--shiny-beige);
+    border-color: var(--shiny-beige) !important;
+}
+.shiny-footer a {
+    color: var(--shiny-ink);
+}
+.shiny-footer a:hover {
+    color: var(--shiny-rose);
+}
+.shiny-footer-brand {
+    font-weight: 700;
+    letter-spacing: .15em;
+    color: var(--shiny-rose);
+}

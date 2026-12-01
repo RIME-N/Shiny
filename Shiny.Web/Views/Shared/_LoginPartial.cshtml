@@ -1,30 +1,34 @@
+@* Éléments de menu selon l'état de connexion. À placer dans un <ul class="navbar-nav">. *@
 @using System.Security.Claims
+@using Microsoft.AspNetCore.Identity
+@using Shiny.Web.Models.Entities
+@inject SignInManager<ApplicationUser> SignInManager
 
-<ul class="navbar-nav align-items-sm-center">
-    @if (User.Identity?.IsAuthenticated == true)
+@if (SignInManager.IsSignedIn(User))
+{
+    var firstName = User.FindFirstValue(ClaimTypes.GivenName);
+    var greeting = string.IsNullOrWhiteSpace(firstName) ? "Bonjour" : $"Bonjour, {firstName}";
+
+    <li class="nav-item"><span class="navbar-text small me-lg-2 d-lg-none d-xxl-inline">@greeting</span></li>
+    @if (User.IsInRole(Roles.Admin))
     {
         <li class="nav-item">
-            <span class="navbar-text me-2">
-                Bonjour, @(User.FindFirstValue(ClaimTypes.GivenName) ?? User.Identity.Name)
-                @if (User.IsInRole(Roles.Admin))
-                {
-                    <span class="badge text-bg-dark">Admin</span>
-                }
-            </span>
-        </li>
-        <li class="nav-item">
-            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
-                <button type="submit" class="nav-link btn btn-link text-dark">Déconnexion</button>
-            </form>
+            <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Administration</a>
         </li>
     }
-    else
-    {
-        <li class="nav-item">
-            <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Register">Inscription</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Login">Connexion</a>
-        </li>
-    }
-</ul>
+    <li class="nav-item">
+        <a class="nav-link" asp-area="" asp-controller="Profile" asp-action="Index">Mon profil</a>
+    </li>
+    <li class="nav-item">
+        <partial name="_LogoutForm" />
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">Connexion</a>
+    </li>
+    <li class="nav-item">
+        <a class="btn btn-primary btn-sm ms-lg-2" asp-area="" asp-controller="Account" asp-action="Register">Inscription</a>
+    </li>
+}

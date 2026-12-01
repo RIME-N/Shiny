@@ -1,0 +1,71 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Administration SHINY</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/shiny-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/shiny-admin.css" asp-append-version="true" />
+</head>
+<body class="shiny-admin">
+    <header class="navbar navbar-dark admin-topbar px-3 sticky-top">
+        <button class="navbar-toggler me-2 d-lg-none" type="button"
+                data-bs-toggle="collapse" data-bs-target="#adminSidebar"
+                aria-controls="adminSidebar" aria-expanded="false"
+                aria-label="Afficher le menu d'administration">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <a class="navbar-brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">SHINY Admin</a>
+
+        <div class="ms-auto d-flex flex-wrap align-items-center justify-content-end gap-2 gap-md-3 small">
+            <span class="d-none d-md-inline text-white-50">Connecté : @User.Identity?.Name</span>
+            <a asp-area="" asp-controller="Profile" asp-action="Index">Mon profil</a>
+            <a asp-area="" asp-controller="Home" asp-action="Index">Voir le site</a>
+            <partial name="_LogoutForm" />
+        </div>
+    </header>
+
+    <div class="container-fluid">
+        <div class="row">
+            <nav id="adminSidebar" class="col-lg-2 collapse d-lg-block admin-sidebar p-3" aria-label="Navigation administration">
+                <ul class="nav flex-column gap-1">
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Dashboard" ? "active" : "")"
+                           asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Tableau de bord</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Profile" ? "active" : "")"
+                           asp-area="" asp-controller="Profile" asp-action="Index">Mon profil</a>
+                    </li>
+                    <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Produits <small>(Partie 3)</small></span></li>
+                    <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Catégories <small>(Partie 3)</small></span></li>
+                    <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Commandes <small>(Partie 6)</small></span></li>
+                    <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Clients <small>(Partie 8)</small></span></li>
+                    <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Stocks <small>(Partie 8)</small></span></li>
+                    <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Messages <small>(Partie 9)</small></span></li>
+                </ul>
+            </nav>
+
+            <main class="col-lg-10 py-4 px-3 px-lg-4">
+                @if (TempData["AccountMessage"] is string accountMessage)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="status">
+                        @accountMessage
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                    </div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

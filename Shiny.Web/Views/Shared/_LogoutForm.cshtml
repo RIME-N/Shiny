@@ -1,0 +1,4 @@
+@* Déconnexion : POST + jeton anti-CSRF. asp-area="" évite de rester dans l'Area Admin. *@
+<form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+    <button type="submit" class="nav-link btn btn-link border-0">Déconnexion</button>
+</form>

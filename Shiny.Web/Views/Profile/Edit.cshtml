@@ -1,0 +1,90 @@
+@model Shiny.Web.ViewModels.ProfileViewModel
+@{
+    ViewData["Title"] = "Modifier mon profil";
+}
+
+<h1 class="h3 mb-1">Modifier mon profil</h1>
+@if (Model.IsClient)
+{
+    <p class="text-muted">Les champs marqués d'un * sont obligatoires.</p>
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shiny-card">
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post" class="row g-3">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger col-12" role="alert"></div>
+
+                    <div class="col-12">
+                        <label class="form-label" for="email-display">Adresse e-mail</label>
+                        <input id="email-display" class="form-control" value="@Model.Email" readonly />
+                        <div class="form-text">Pour modifier votre e-mail, contactez la boutique.</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="FirstName" class="form-label"></label> <span class="text-danger" aria-hidden="true">*</span>
+                        <input asp-for="FirstName" class="form-control" autocomplete="given-name" />
+                        <span asp-validation-for="FirstName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="LastName" class="form-label"></label> <span class="text-danger" aria-hidden="true">*</span>
+                        <input asp-for="LastName" class="form-control" autocomplete="family-name" />
+                        <span asp-validation-for="LastName" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="PhoneNumber" class="form-label"></label>
+                        @if (Model.IsClient) { <span class="text-danger" aria-hidden="true">*</span> }
+                        <input asp-for="PhoneNumber" type="tel" class="form-control" autocomplete="tel" />
+                        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="ProfileAddress" class="form-label"></label>
+                        @if (Model.IsClient) { <span class="text-danger" aria-hidden="true">*</span> }
+                        <input asp-for="ProfileAddress" class="form-control" autocomplete="street-address" />
+                        <span asp-validation-for="ProfileAddress" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="City" class="form-label"></label>
+                        @if (Model.IsClient) { <span class="text-danger" aria-hidden="true">*</span> }
+                        <input asp-for="City" class="form-control" autocomplete="address-level2" />
+                        <span asp-validation-for="City" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Region" class="form-label"></label>
+                        @if (Model.IsClient) { <span class="text-danger" aria-hidden="true">*</span> }
+                        <select asp-for="Region" asp-items="@(new SelectList(Governorates.All))" class="form-select">
+                            <option value="">Choisir…</option>
+                        </select>
+                        <span asp-validation-for="Region" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="DateOfBirth" class="form-label"></label> <span class="text-muted">(facultatif)</span>
+                        <input asp-for="DateOfBirth" class="form-control" autocomplete="bday" />
+                        <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Gender" class="form-label"></label> <span class="text-muted">(facultatif)</span>
+                        <select asp-for="Gender" asp-items="Html.GetEnumSelectList<Shiny.Web.Models.Entities.Gender>()" class="form-select">
+                            <option value="">Non précisé</option>
+                        </select>
+                        <span asp-validation-for="Gender" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                        <a class="btn btn-outline-secondary" asp-action="Index">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
