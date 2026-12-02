@@ -488,3 +488,6 @@ appsettings.*.local.json
 # Secrets locaux
 **/secrets.json
 **/secrets.*.json
+# Images téléversées depuis l'administration (le dossier reste grâce au .gitkeep)
+Shiny.Web/wwwroot/images/products/*
+!Shiny.Web/wwwroot/images/products/.gitkeep

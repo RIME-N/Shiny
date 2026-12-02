@@ -1,0 +1,28 @@
+@* Barre de navigation du catalogue + messages de confirmation/erreur de l'administration. *@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var current = controller.Equals("Variants", StringComparison.OrdinalIgnoreCase) ? "Products" : controller;
+    string Active(string name) => current.Equals(name, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+}
+
+<ul class="nav nav-pills mb-3">
+    <li class="nav-item">
+        <a class="nav-link @Active("Products")" asp-area="Admin" asp-controller="Products" asp-action="Index">Produits</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @Active("Categories")" asp-area="Admin" asp-controller="Categories" asp-action="Index">Catégories</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @Active("Stock")" asp-area="Admin" asp-controller="Stock" asp-action="Index">Stocks</a>
+    </li>
+</ul>
+
+@if (TempData["AdminMessage"] is string adminMessage)
+{
+    <div class="alert alert-success" role="status">@adminMessage</div>
+}
+
+@if (TempData["AdminError"] is string adminError)
+{
+    <div class="alert alert-danger" role="alert">@adminError</div>
+}

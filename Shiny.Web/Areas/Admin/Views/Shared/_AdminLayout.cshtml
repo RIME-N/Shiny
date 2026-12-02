@@ -42,11 +42,20 @@
                         <a class="nav-link @(currentController == "Profile" ? "active" : "")"
                            asp-area="" asp-controller="Profile" asp-action="Index">Mon profil</a>
                     </li>
-                    <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Produits <small>(Partie 3)</small></span></li>
-                    <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Catégories <small>(Partie 3)</small></span></li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController is "Products" or "Variants" ? "active" : "")"
+                           asp-area="Admin" asp-controller="Products" asp-action="Index">Produits</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Categories" ? "active" : "")"
+                           asp-area="Admin" asp-controller="Categories" asp-action="Index">Catégories</a>
+                    </li>
                     <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Commandes <small>(Partie 6)</small></span></li>
                     <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Clients <small>(Partie 8)</small></span></li>
-                    <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Stocks <small>(Partie 8)</small></span></li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Stock" ? "active" : "")"
+                           asp-area="Admin" asp-controller="Stock" asp-action="Index">Stocks</a>
+                    </li>
                     <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Messages <small>(Partie 9)</small></span></li>
                 </ul>
             </nav>

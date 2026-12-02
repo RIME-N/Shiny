@@ -1,0 +1,53 @@
+@model Shiny.Web.ViewModels.Admin.ProductCreateViewModel
+@{
+    ViewData["Title"] = "Nouveau produit";
+}
+
+<partial name="_CatalogNav" />
+
+<h1 class="h3 mb-3">Nouveau produit</h1>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="col-xl-9 px-0">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <partial name="_ProductForm" model="Model" />
+
+    <div class="card mb-3">
+        <div class="card-header">Première variante (obligatoire)</div>
+        <div class="card-body">
+            <p class="text-muted small">
+                Le stock est géré par variante. Pour un produit sans teinte, gardez « Standard ».
+                D'autres variantes (couleurs, formats) pourront être ajoutées ensuite.
+            </p>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="DefaultVariantName" class="form-label"></label>
+                    <input asp-for="DefaultVariantName" class="form-control" maxlength="100" />
+                    <span asp-validation-for="DefaultVariantName" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="DefaultVariantSku" class="form-label"></label>
+                    <input asp-for="DefaultVariantSku" class="form-control" maxlength="50" placeholder="ex. LEVRES-ROUGE-01" />
+                    <span asp-validation-for="DefaultVariantSku" class="text-danger"></span>
+                </div>
+                <div class="col-md-2">
+                    <label asp-for="DefaultStockQuantity" class="form-label"></label>
+                    <input asp-for="DefaultStockQuantity" class="form-control" type="number" min="0" />
+                    <span asp-validation-for="DefaultStockQuantity" class="text-danger"></span>
+                </div>
+                <div class="col-md-2">
+                    <label asp-for="DefaultLowStockThreshold" class="form-label"></label>
+                    <input asp-for="DefaultLowStockThreshold" class="form-control" type="number" min="0" />
+                    <span asp-validation-for="DefaultLowStockThreshold" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Créer le produit</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

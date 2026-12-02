@@ -1,0 +1,72 @@
+@using System.Globalization
+@model Shiny.Web.ViewModels.Admin.ProductFormViewModel
+@{
+    // Le prix est écrit avec un point décimal : c'est le format exigé par les champs HTML de type number.
+    var priceText = Model.Id == 0 && Model.BasePrice == 0m
+        ? string.Empty
+        : Model.BasePrice.ToString("0.###", CultureInfo.InvariantCulture);
+}
+
+<div class="card mb-3">
+    <div class="card-header">Informations du produit</div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" maxlength="150" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="CategoryId" class="form-label"></label>
+                <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+                    <option value="0">Choisir une catégorie…</option>
+                </select>
+                <span asp-validation-for="CategoryId" class="text-danger"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="ShortDescription" class="form-label"></label>
+                <input asp-for="ShortDescription" class="form-control" maxlength="300" />
+                <span asp-validation-for="ShortDescription" class="text-danger"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="5" maxlength="4000"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label for="BasePrice" class="form-label">Prix normal (DT)</label>
+                <input type="number" id="BasePrice" name="BasePrice" class="form-control"
+                       step="0.001" min="0" max="999999.999" required value="@priceText" />
+                <span asp-validation-for="BasePrice" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-8 d-flex align-items-end">
+                <div class="form-check">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label"></label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header">Image principale</div>
+    <div class="card-body">
+        @if (!string.IsNullOrEmpty(Model.MainImageUrl))
+        {
+            <div class="mb-3">
+                <img src="@Model.MainImageUrl" alt="Image actuelle" class="rounded border" style="max-height:140px" />
+                <div class="form-text">Image actuelle. Choisissez un fichier pour la remplacer.</div>
+            </div>
+        }
+
+        <input type="file" name="MainImage" class="form-control" accept=".jpg,.jpeg,.jfif,.png,.webp" />
+        <div class="form-text">JPG, JFIF, PNG ou WEBP, 2 Mo maximum. D'autres images peuvent être ajoutées depuis la fiche du produit.</div>
+        <span asp-validation-for="MainImage" class="text-danger"></span>
+    </div>
+</div>

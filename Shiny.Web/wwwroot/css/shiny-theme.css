@@ -114,3 +114,148 @@
     letter-spacing: .15em;
     color: var(--shiny-rose);
 }
+
+/* =====================================================================
+   Partie 3 : couleurs SHINY pour les composants Bootstrap
+   Bootstrap écrit certains bleus en dur (#0d6efd) : on les remplace ici,
+   pour que l'administration et le site public gardent la même charte.
+   ===================================================================== */
+
+/* Accent des contrôles natifs (cases, curseurs, listes) */
+:root {
+    accent-color: var(--shiny-rose);
+}
+
+/* Boutons à contour (Modifier, Détails, Filtrer, Principale…) */
+.btn-outline-primary {
+    --bs-btn-color: var(--shiny-rose);
+    --bs-btn-border-color: var(--shiny-rose);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--shiny-rose);
+    --bs-btn-hover-border-color: var(--shiny-rose);
+    --bs-btn-focus-shadow-rgb: 163, 36, 92;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--shiny-rose-dark);
+    --bs-btn-active-border-color: var(--shiny-rose-dark);
+    --bs-btn-disabled-color: var(--shiny-rose);
+    --bs-btn-disabled-border-color: var(--shiny-rose);
+}
+
+/* Boutons neutres (Désactiver, Activer, Annuler, Effacer) */
+.btn-outline-secondary {
+    --bs-btn-color: #5b4a50;
+    --bs-btn-border-color: #c9b9bf;
+    --bs-btn-hover-color: var(--shiny-ink);
+    --bs-btn-hover-bg: var(--shiny-beige);
+    --bs-btn-hover-border-color: #b8a5ac;
+    --bs-btn-focus-shadow-rgb: 91, 74, 80;
+    --bs-btn-active-color: var(--shiny-ink);
+    --bs-btn-active-bg: #e4d5c6;
+    --bs-btn-active-border-color: #b8a5ac;
+    --bs-btn-disabled-color: #8a7d82;
+    --bs-btn-disabled-border-color: #d9ccd1;
+}
+
+/* Filtre « Stock faible » : or de la charte */
+.btn-warning,
+.btn-outline-warning {
+    --bs-btn-focus-shadow-rgb: 184, 146, 74;
+}
+.btn-outline-warning {
+    --bs-btn-color: #7a5a1c;
+    --bs-btn-border-color: var(--shiny-gold);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--shiny-gold);
+    --bs-btn-hover-border-color: var(--shiny-gold);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #9a7634;
+    --bs-btn-active-border-color: #9a7634;
+}
+.btn-warning {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--shiny-gold);
+    --bs-btn-border-color: var(--shiny-gold);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #9a7634;
+    --bs-btn-hover-border-color: #9a7634;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #9a7634;
+    --bs-btn-active-border-color: #9a7634;
+}
+
+/* Onglets « pills » (Produits / Catégories / Stocks) */
+.nav-pills {
+    --bs-nav-pills-link-active-bg: var(--shiny-rose);
+    --bs-nav-pills-link-active-color: #fff;
+}
+.nav-pills .nav-link {
+    border-radius: 2rem;
+}
+.nav-pills .nav-link:not(.active):hover {
+    background: #faf3f6;
+}
+
+/* Pagination */
+.pagination {
+    --bs-pagination-color: var(--shiny-rose);
+    --bs-pagination-hover-color: var(--shiny-rose-dark);
+    --bs-pagination-hover-bg: #faf3f6;
+    --bs-pagination-focus-color: var(--shiny-rose-dark);
+    --bs-pagination-focus-bg: #faf3f6;
+    --bs-pagination-focus-box-shadow: 0 0 0 .2rem rgba(163, 36, 92, .2);
+    --bs-pagination-active-bg: var(--shiny-rose);
+    --bs-pagination-active-border-color: var(--shiny-rose);
+    --bs-pagination-active-color: #fff;
+    --bs-pagination-disabled-color: #8a7d82;
+    --bs-pagination-disabled-bg: var(--shiny-beige);
+    --bs-pagination-disabled-border-color: #ddd0c3;
+}
+
+/* Listes déroulantes : liste ouverte aux couleurs SHINY (navigateurs récents ;
+   les autres gardent la liste native, avec la case et le focus déjà en rose). */
+@supports (appearance: base-select) {
+    select.form-select,
+    select.form-select::picker(select) {
+        appearance: base-select;
+    }
+    select.form-select {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem;
+        background-image: none;
+        padding-right: .75rem;
+    }
+    select.form-select::picker-icon {
+        margin-left: auto;
+        color: var(--shiny-rose);
+        transition: rotate .2s;
+    }
+    select.form-select:open::picker-icon {
+        rotate: 180deg;
+    }
+    select.form-select::picker(select) {
+        border: 1px solid var(--shiny-beige);
+        border-radius: .5rem;
+        background: #fff;
+        box-shadow: 0 .5rem 1rem rgba(43, 32, 36, .12);
+        padding: .25rem;
+    }
+    select.form-select option {
+        padding: .4rem .75rem;
+        border-radius: .375rem;
+        color: var(--shiny-ink);
+    }
+    select.form-select option:hover,
+    select.form-select option:focus {
+        background: var(--shiny-blush);
+        color: #5c1233;
+    }
+    select.form-select option:checked {
+        background: var(--shiny-rose);
+        color: #fff;
+    }
+    select.form-select option::checkmark {
+        display: none;
+    }
+}
