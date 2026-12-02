@@ -1,3 +1,9 @@
+@inject Microsoft.Extensions.Options.IOptions<ShopOptions> Shop
+@{
+    var shop = Shop.Value;
+    var instagram = ShopOptions.SafeUrl(shop.Instagram);
+    var facebook = ShopOptions.SafeUrl(shop.Facebook);
+}
 <footer class="shiny-footer border-top mt-5 py-4">
     <div class="container">
         <div class="row gy-4">
@@ -9,19 +15,25 @@
                 <h2 class="h6 text-uppercase">Liens utiles</h2>
                 <ul class="list-unstyled small mb-0">
                     <li><a asp-area="" asp-controller="Home" asp-action="Index">Accueil</a></li>
-                    <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Confidentialité</a></li>
-                    <li class="text-muted">Livraison (à rédiger)</li>
-                    <li class="text-muted">Conditions générales (à rédiger)</li>
+                    <li><a asp-area="" asp-controller="Catalog" asp-action="Index">Boutique</a></li>
+                    <li><a asp-area="" asp-controller="Contact" asp-action="Index">Contact</a></li>
+                    <li><a asp-area="" asp-controller="Info" asp-action="Delivery">Livraison</a></li>
+                    <li><a asp-area="" asp-controller="Info" asp-action="Terms">Conditions générales</a></li>
+                    <li><a asp-area="" asp-controller="Info" asp-action="Privacy">Confidentialité</a></li>
                 </ul>
             </div>
             <div class="col-md-4">
                 <h2 class="h6 text-uppercase">Contact</h2>
                 <ul class="list-unstyled small mb-2">
-                    <li>Adresse : [à compléter]</li>
-                    <li>Téléphone : [à compléter]</li>
-                    <li>E-mail : [à compléter]</li>
+                    <li>Adresse : @ShopOptions.OrPlaceholder(shop.Address)</li>
+                    <li>Téléphone : @ShopOptions.OrPlaceholder(shop.Phone)</li>
+                    <li>E-mail : @ShopOptions.OrPlaceholder(shop.Email)</li>
                 </ul>
-                <p class="small text-muted mb-0">Instagram [à compléter] · Facebook [à compléter]</p>
+                <p class="small mb-0">
+                    @if (instagram is not null) { <a href="@instagram" target="_blank" rel="noopener noreferrer">Instagram</a> } else { <span class="text-muted">Instagram @ShopOptions.Placeholder</span> }
+                    ·
+                    @if (facebook is not null) { <a href="@facebook" target="_blank" rel="noopener noreferrer">Facebook</a> } else { <span class="text-muted">Facebook @ShopOptions.Placeholder</span> }
+                </p>
             </div>
         </div>
         <p class="small text-muted text-center mt-4 mb-0">&copy; @DateTime.Now.Year SHINY. Tous droits réservés.</p>

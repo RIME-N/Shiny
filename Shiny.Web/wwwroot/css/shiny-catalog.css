@@ -1,0 +1,154 @@
+/* Catalogue public, fiche produit, contact (partie 3). Utilise les variables de shiny-theme.css. */
+
+/* ---------- Carte produit ---------- */
+.shiny-product-card {
+    border: 1px solid rgba(43, 32, 36, .08);
+    border-radius: 1rem;
+    overflow: hidden;
+    background: #fff;
+    transition: box-shadow .15s ease, transform .15s ease;
+}
+.shiny-product-card:hover,
+.shiny-product-card:focus-within {
+    box-shadow: 0 .5rem 1.25rem rgba(43, 32, 36, .12);
+    transform: translateY(-2px);
+}
+.shiny-product-media {
+    position: relative;
+    display: block;
+    aspect-ratio: 1 / 1;
+    background: var(--shiny-beige);
+}
+.shiny-product-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.shiny-badges {
+    position: absolute;
+    top: .5rem;
+    left: .5rem;
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+}
+.shiny-badge-new {
+    background: var(--shiny-gold);
+    color: #fff;
+}
+.shiny-price strong {
+    color: var(--shiny-rose);
+}
+.shiny-swatches {
+    display: flex;
+    gap: .25rem;
+    flex-wrap: wrap;
+}
+.shiny-swatch {
+    display: inline-block;
+    width: .9rem;
+    height: .9rem;
+    border-radius: 50%;
+    border: 1px solid rgba(43, 32, 36, .25);
+    vertical-align: middle;
+}
+
+/* ---------- Filtres ---------- */
+.shiny-filters {
+    border-radius: 1rem;
+    border-color: rgba(43, 32, 36, .08);
+}
+@media (min-width: 992px) {
+    .shiny-filters {
+        position: sticky;
+        top: 5rem;
+    }
+}
+.shiny-empty {
+    background: var(--shiny-beige);
+}
+
+/* ---------- Fiche produit ---------- */
+.shiny-gallery-main {
+    aspect-ratio: 1 / 1;
+    background: var(--shiny-beige);
+}
+.shiny-gallery-main img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.shiny-thumb {
+    padding: 0;
+    width: 4.5rem;
+    height: 4.5rem;
+    border: 2px solid transparent;
+    border-radius: .5rem;
+    overflow: hidden;
+    background: var(--shiny-beige);
+}
+.shiny-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.shiny-thumb.active,
+.shiny-thumb:focus-visible {
+    border-color: var(--shiny-rose);
+}
+.shiny-price-big {
+    font-size: 1.75rem;
+}
+.shiny-price-big strong {
+    color: var(--shiny-rose);
+}
+.shiny-variant.is-out {
+    text-decoration: line-through;
+    opacity: .55;
+}
+.btn-check:checked + .shiny-variant {
+    background: var(--shiny-rose);
+    border-color: var(--shiny-rose);
+    color: #fff;
+}
+.shiny-description {
+    white-space: pre-line;
+}
+
+/* ---------- Contact et pages d'information ---------- */
+.shiny-form {
+    border-radius: 1rem;
+    border-color: rgba(43, 32, 36, .08);
+}
+/* Champ piège anti-robots : sorti de l'écran (et non display:none, que certains robots détectent). */
+.shiny-hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+.shiny-prose {
+    max-width: 46rem;
+    margin-inline: auto;
+}
+
+/* ---------- Pagination aux couleurs SHINY ---------- */
+.pagination {
+    --bs-pagination-color: var(--shiny-rose);
+    --bs-pagination-hover-color: var(--shiny-rose-dark);
+    --bs-pagination-focus-color: var(--shiny-rose-dark);
+    --bs-pagination-active-bg: var(--shiny-rose);
+    --bs-pagination-active-border-color: var(--shiny-rose);
+    --bs-pagination-focus-box-shadow: 0 0 0 .25rem rgba(163, 36, 92, .25);
+}
+
+/* Champ de recherche de la barre de navigation : assez large pour son texte. */
+@media (min-width: 992px) {
+    .navbar .shiny-search {
+        width: 12rem;
+    }
+}

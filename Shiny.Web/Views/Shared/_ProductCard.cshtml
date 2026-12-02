@@ -1,0 +1,29 @@
+@model ProductCardViewModel
+<article class="card shiny-product-card h-100">
+    <a class="shiny-product-media" asp-area="" asp-controller="Catalog" asp-action="Details" asp-route-id="@Model.Id"
+       aria-label="Voir @Model.Name">
+        <img src="@Model.ImageUrl" alt="@Model.Name" loading="lazy" width="400" height="400" />
+        <span class="shiny-badges">
+            @if (!Model.InStock) { <span class="badge text-bg-dark">Rupture de stock</span> }
+            else if (Model.DiscountPercent is int pct) { <span class="badge text-bg-danger">-@pct %</span> }
+            else if (Model.IsNew) { <span class="badge shiny-badge-new">Nouveau</span> }
+        </span>
+    </a>
+    <div class="card-body d-flex flex-column">
+        <p class="small text-muted mb-1">@Model.CategoryName</p>
+        <h3 class="h6 card-title mb-2">
+            <a class="stretched-link text-decoration-none text-reset" asp-area="" asp-controller="Catalog"
+               asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a>
+        </h3>
+        @if (Model.Colors.Count > 0)
+        {
+            <div class="shiny-swatches mb-2" aria-hidden="true">
+                @foreach (var color in Model.Colors) { <span class="shiny-swatch" style="background-color:@color"></span> }
+            </div>
+        }
+        <p class="mt-auto mb-0 shiny-price">
+            @if (Model.OldPrice is decimal old) { <del class="text-muted small me-1">@Money.Format(old)</del> }
+            <strong>@Money.Format(Model.Price)</strong>
+        </p>
+    </div>
+</article>

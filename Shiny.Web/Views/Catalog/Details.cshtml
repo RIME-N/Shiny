@@ -1,0 +1,101 @@
+@model ProductDetailsViewModel
+@{
+    ViewData["Title"] = Model.Name;
+    var selectable = Model.Variants.FirstOrDefault(v => v.Stock != ProductStockState.OutOfStock);
+    var selected = Model.NeedsVariantChoice ? selectable : Model.Variants.FirstOrDefault();
+    var shownPrice = selected?.Price ?? Model.MinPrice;
+}
+
+<nav aria-label="Fil d'Ariane">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-area="" asp-controller="Home" asp-action="Index">Accueil</a></li>
+        <li class="breadcrumb-item"><a asp-area="" asp-controller="Catalog" asp-action="Index">Boutique</a></li>
+        <li class="breadcrumb-item"><a asp-area="" asp-controller="Catalog" asp-action="Index" asp-route-category="@Model.CategoryId">@Model.CategoryName</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+    </ol>
+</nav>
+
+<div class="row g-4 shiny-details" data-product>
+    <div class="col-md-6">
+        <div class="shiny-gallery-main rounded-4 overflow-hidden">
+            <img id="gallery-main" src="@Model.Images[0]" alt="@Model.Name" width="600" height="600" />
+        </div>
+        @if (Model.Images.Count > 1)
+        {
+            <div class="d-flex gap-2 mt-2 flex-wrap" role="group" aria-label="Autres photos">
+                @for (var i = 0; i < Model.Images.Count; i++)
+                {
+                    <button type="button" class="shiny-thumb @(i == 0 ? "active" : "")" data-gallery-src="@Model.Images[i]"
+                            aria-label="Photo @(i + 1)">
+                        <img src="@Model.Images[i]" alt="" loading="lazy" width="72" height="72" />
+                    </button>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="col-md-6">
+        <p class="text-muted small mb-1">@Model.CategoryName @if (Model.IsNew) { <span class="badge shiny-badge-new ms-1">Nouveau</span> }</p>
+        <h1 class="h2">@Model.Name</h1>
+        @if (!string.IsNullOrWhiteSpace(Model.ShortDescription)) { <p class="lead fs-6">@Model.ShortDescription</p> }
+
+        <p class="shiny-price-big mb-1">
+            @if (Model.OldPrice is decimal old) { <del class="text-muted fs-6 me-2">@Money.Format(old)</del> }
+            @if (selected is null && Model.PricesDiffer) { <span class="fs-6 text-muted">À partir de </span> }
+            <strong id="price-value">@Money.Format(shownPrice)</strong>
+        </p>
+        <p id="stock-text" class="small fw-semibold @(selected is null || selected.Stock == ProductStockState.OutOfStock ? "text-danger" : selected.Stock == ProductStockState.Low ? "text-warning-emphasis" : "text-success")" role="status">
+            @(selected is null ? "Rupture de stock" : selected.StockText)
+        </p>
+
+        @if (Model.NeedsVariantChoice)
+        {
+            <fieldset class="mb-3">
+                <legend class="form-label fs-6">Choisissez une option</legend>
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var v in Model.Variants)
+                    {
+                        var out_ = v.Stock == ProductStockState.OutOfStock;
+                        <div>
+                            <input type="radio" class="btn-check" name="variant" id="variant-@v.Id" value="@v.Id"
+                                   data-price="@Money.Format(v.Price)" data-stock="@v.StockText" data-state="@v.Stock.ToString()"
+                                   data-max="@v.MaxQuantity" disabled="@out_" checked="@(selected?.Id == v.Id)" />
+                            <label class="btn btn-outline-secondary shiny-variant @(out_ ? "is-out" : "")" for="variant-@v.Id">
+                                @if (!string.IsNullOrWhiteSpace(v.ColorCode)) { <span class="shiny-swatch me-1" style="background-color:@v.ColorCode"></span> }
+                                @v.Name@if (out_) { <span class="small"> (épuisé)</span> }
+                            </label>
+                        </div>
+                    }
+                </div>
+            </fieldset>
+        }
+
+        <div class="d-flex align-items-end gap-3 mb-3">
+            <div>
+                <label for="qty" class="form-label small mb-1">Quantité</label>
+                <input id="qty" type="number" class="form-control" style="width:6rem" min="1" max="@Math.Max(1, selected?.MaxQuantity ?? 1)" value="1" disabled="@(selected is null || selected.Stock == ProductStockState.OutOfStock)" />
+            </div>
+            <button id="add-to-cart" type="button" class="btn btn-primary btn-lg" disabled
+                    title="Le panier sera disponible dans une prochaine partie du projet.">Ajouter au panier</button>
+        </div>
+        <p class="small text-muted">Le panier sera activé prochainement. Paiement à la livraison · livraison en Tunisie.</p>
+
+        <hr />
+        <h2 class="h6">Description</h2>
+        <p class="shiny-description">@Model.Description</p>
+    </div>
+</div>
+
+@if (Model.Related.Count > 0)
+{
+    <section class="mt-5" aria-labelledby="related-title">
+        <h2 id="related-title" class="h4 mb-3">Dans la même catégorie</h2>
+        <div class="row row-cols-2 row-cols-md-4 g-3">
+            @foreach (var r in Model.Related) { <div class="col"><partial name="_ProductCard" model="r" /></div> }
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script src="~/js/catalog.js" asp-append-version="true"></script>
+}

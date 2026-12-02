@@ -2,7 +2,9 @@
     var routeController = ViewContext.RouteData.Values["controller"]?.ToString();
     var routeAction = ViewContext.RouteData.Values["action"]?.ToString();
     var onHome = routeController == "Home" && routeAction == "Index";
-    var onPrivacy = routeController == "Home" && routeAction == "Privacy";
+    var onShop = routeController == "Catalog" && string.IsNullOrEmpty(Context.Request.Query["category"]);
+    var onContact = routeController == "Contact";
+    var searchText = routeController == "Catalog" ? Context.Request.Query["q"].ToString() : "";
 }
 <!DOCTYPE html>
 <html lang="fr">
@@ -13,6 +15,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/shiny-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/shiny-catalog.css" asp-append-version="true" />
 </head>
 <body class="d-flex flex-column min-vh-100">
     <a class="visually-hidden-focusable" href="#main-content">Aller au contenu</a>
@@ -35,21 +38,24 @@
                             <a class="nav-link @(onHome ? "active" : "")" aria-current="@(onHome ? "page" : null)"
                                asp-area="" asp-controller="Home" asp-action="Index">Accueil</a>
                         </li>
-                        @* Modules des parties suivantes : simples espaces réservés, sans lien. *@
-                        <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Boutique</span></li>
-                        <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Catégories</span></li>
-                        <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Promotions</span></li>
-                        <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Contact</span></li>
                         <li class="nav-item">
-                            <a class="nav-link @(onPrivacy ? "active" : "")" aria-current="@(onPrivacy ? "page" : null)"
-                               asp-area="" asp-controller="Home" asp-action="Privacy">Confidentialité</a>
+                            <a class="nav-link @(onShop ? "active" : "")" aria-current="@(onShop ? "page" : null)"
+                               asp-area="" asp-controller="Catalog" asp-action="Index">Boutique</a>
+                        </li>
+                        @await Component.InvokeAsync("CategoryMenu")
+                        @* Promotions : partie 4. *@
+                        <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Promotions</span></li>
+                        <li class="nav-item">
+                            <a class="nav-link @(onContact ? "active" : "")" aria-current="@(onContact ? "page" : null)"
+                               asp-area="" asp-controller="Contact" asp-action="Index">Contact</a>
                         </li>
                     </ul>
 
-                    <form class="d-flex my-2 my-lg-0 me-lg-3" role="search" onsubmit="return false;">
+                    <form class="d-flex my-2 my-lg-0 me-lg-3" role="search" method="get"
+                          asp-area="" asp-controller="Catalog" asp-action="Index">
                         <label for="site-search" class="visually-hidden">Rechercher un produit</label>
-                        <input id="site-search" class="form-control form-control-sm shiny-search" type="search"
-                               placeholder="Rechercher (bientôt)" disabled />
+                        <input id="site-search" name="q" class="form-control form-control-sm shiny-search" type="search"
+                               maxlength="100" placeholder="Rechercher un produit" value="@searchText" />
                     </form>
 
                     <ul class="navbar-nav align-items-lg-center">
