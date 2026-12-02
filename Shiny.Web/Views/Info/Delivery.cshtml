@@ -1,0 +1,22 @@
+@inject Microsoft.Extensions.Options.IOptions<ShopOptions> Shop
+@{
+    ViewData["Title"] = "Livraison";
+}
+<article class="shiny-prose">
+    <h1 class="h2">Livraison et paiement</h1>
+
+    <h2 class="h5 mt-4">Zone et délais</h2>
+    <p>Nous livrons dans toute la Tunisie. Les commandes sont préparées sous 24 à 48 heures ouvrables, puis livrées en 2 à 5 jours ouvrables selon votre région.</p>
+
+    <h2 class="h5 mt-4">Frais de livraison</h2>
+    <p>Les frais de livraison sont de <strong>@Money.Format(Shop.Value.DeliveryFee)</strong> par commande.</p>
+
+    <h2 class="h5 mt-4">Paiement</h2>
+    <p>Le paiement se fait <strong>à la livraison</strong>, en espèces, auprès du livreur. Aucun paiement en ligne n'est demandé.</p>
+
+    <h2 class="h5 mt-4">Suivi de commande</h2>
+    <p>Une fois connecté, retrouvez l'état de vos commandes (en attente, confirmée, expédiée, livrée) dans votre espace client.</p>
+
+    <h2 class="h5 mt-4">Une question ?</h2>
+    <p>Écrivez-nous depuis la page <a asp-area="" asp-controller="Contact" asp-action="Index">Contact</a>.</p>
+</article>

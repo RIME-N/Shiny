@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Parfums">
+  <rect width="400" height="400" fill="#f2e6c9"/>
+  <g fill="none" stroke="#8a6a2a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".85"><rect x="145" y="150" width="110" height="110" rx="18"/><path d="M180 150v-30h40v30M190 120v-25h20v25"/></g>
+  <text x="200" y="350" text-anchor="middle" font-family="Georgia,serif" font-size="26" letter-spacing="6" fill="#8a6a2a" opacity=".7">SHINY</text>
+</svg>

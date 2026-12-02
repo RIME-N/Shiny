@@ -1,0 +1,20 @@
+@inject Microsoft.Extensions.Options.IOptions<ShopOptions> Shop
+@{
+    ViewData["Title"] = "Confidentialité";
+}
+<article class="shiny-prose">
+    <h1 class="h2">Politique de confidentialité</h1>
+    <p class="text-muted small">Texte de travail à faire valider avant la mise en ligne.</p>
+
+    <h2 class="h5 mt-4">Données collectées</h2>
+    <p>Lors de l'inscription : nom, prénom, e-mail, mot de passe (stocké sous forme chiffrée, jamais en clair), téléphone et adresse si vous les renseignez. Lors d'une commande : adresse de livraison. Lors d'un message : nom, e-mail et contenu de votre message.</p>
+
+    <h2 class="h5 mt-4">Utilisation</h2>
+    <p>Ces données servent uniquement à gérer votre compte, traiter vos commandes et répondre à vos messages. Elles ne sont ni vendues ni cédées. Les statistiques de l'administration sont agrégées (régions, tranches d'âge) sans identifier les personnes.</p>
+
+    <h2 class="h5 mt-4">Cookies</h2>
+    <p>Le site utilise uniquement des cookies nécessaires à la connexion et à la sécurité des formulaires.</p>
+
+    <h2 class="h5 mt-4">Vos droits</h2>
+    <p>Vous pouvez consulter et modifier vos informations depuis <a asp-area="" asp-controller="Profile" asp-action="Index">votre profil</a>. Pour demander la suppression de vos données : @ShopOptions.OrPlaceholder(Shop.Value.Email).</p>
+</article>

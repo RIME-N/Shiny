@@ -1,0 +1,81 @@
+@model ContactViewModel
+@inject Microsoft.Extensions.Options.IOptions<ShopOptions> Shop
+@{
+    ViewData["Title"] = "Contact";
+    var shop = Shop.Value;
+    var sent = TempData["ContactSent"] is true;
+}
+
+<div class="row g-4 justify-content-center">
+    <div class="col-lg-7">
+        <h1 class="h2">Contactez-nous</h1>
+        <p class="text-muted">Une question sur un produit ou une commande ? Écrivez-nous, nous répondons dès que possible.</p>
+
+        @if (sent)
+        {
+            <div class="alert alert-success" role="status">
+                Merci ! Votre message a bien été envoyé. Nous vous répondrons par e-mail.
+            </div>
+        }
+
+        <form method="post" asp-area="" asp-controller="Contact" asp-action="Index" novalidate class="card card-body shiny-form">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" autocomplete="name" maxlength="100" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" type="email" class="form-control" autocomplete="email" maxlength="256" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="PhoneNumber" class="form-label"></label> <span class="small text-muted">(facultatif)</span>
+                    <input asp-for="PhoneNumber" type="tel" class="form-control" autocomplete="tel" maxlength="20" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Subject" class="form-label"></label>
+                    <input asp-for="Subject" class="form-control" maxlength="150" />
+                    <span asp-validation-for="Subject" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Message" class="form-label"></label>
+                    <textarea asp-for="Message" class="form-control" rows="6" maxlength="2000" data-counter="#msg-count"></textarea>
+                    <div class="d-flex justify-content-between">
+                        <span asp-validation-for="Message" class="text-danger small"></span>
+                        <span id="msg-count" class="small text-muted ms-auto">0 / 2000</span>
+                    </div>
+                </div>
+            </div>
+
+            @* Piège anti-robots : invisible pour les humains. *@
+            <div class="shiny-hp" aria-hidden="true">
+                <label for="Website">Ne pas remplir ce champ</label>
+                <input asp-for="Website" tabindex="-1" autocomplete="off" />
+            </div>
+            <input type="hidden" asp-for="FormToken" value="@Model.FormToken" />
+
+            <button type="submit" class="btn btn-primary mt-3 align-self-start">Envoyer le message</button>
+        </form>
+    </div>
+
+    <aside class="col-lg-4">
+        <div class="card card-body">
+            <h2 class="h6 text-uppercase">Nos coordonnées</h2>
+            <ul class="list-unstyled small mb-0">
+                <li class="mb-1"><strong>Adresse :</strong> @ShopOptions.OrPlaceholder(shop.Address)</li>
+                <li class="mb-1"><strong>Téléphone :</strong> @ShopOptions.OrPlaceholder(shop.Phone)</li>
+                <li><strong>E-mail :</strong> @ShopOptions.OrPlaceholder(shop.Email)</li>
+            </ul>
+        </div>
+    </aside>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/catalog.js" asp-append-version="true"></script>
+}

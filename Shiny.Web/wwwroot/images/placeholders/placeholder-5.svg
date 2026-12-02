@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Soins de la peau">
+  <rect width="400" height="400" fill="#dcebdf"/>
+  <g fill="none" stroke="#3f6b4e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".85"><rect x="140" y="150" width="120" height="100" rx="16"/><path d="M155 150v-25h90v25"/></g>
+  <text x="200" y="350" text-anchor="middle" font-family="Georgia,serif" font-size="26" letter-spacing="6" fill="#3f6b4e" opacity=".7">SHINY</text>
+</svg>

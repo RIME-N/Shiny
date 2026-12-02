@@ -24,8 +24,13 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // --- Comptes, rôles et cookie de connexion (partie 2) ---
 builder.Services.AddShinyIdentity();
 
+
 // --- Administration du catalogue : images produits (partie 3, lot A) ---
 builder.Services.AddCatalogAdmin();
+
+// --- Catalogue public et contact (partie 3, Étudiant B) ---
+builder.Services.AddShinyCatalog(builder.Configuration);
+
 
 var app = builder.Build();
 
@@ -34,6 +39,9 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+
+// Pages 404 / 403 aux couleurs du site (partie 3).
+app.UseStatusCodePagesWithReExecute("/Home/StatusPage", "?code={0}");
 
 app.UseHttpsRedirection();
 // Sert les images téléversées pendant l'exécution (partie 3, lot A) :
@@ -57,5 +65,8 @@ app.MapControllerRoute(
 
 // Crée les rôles et l'administrateur initial s'ils manquent.
 await app.SeedIdentityAsync();
+
+// Produits de démonstration (Développement seulement, voir appsettings.Development.json).
+await app.SeedDemoCatalogAsync();
 
 app.Run();

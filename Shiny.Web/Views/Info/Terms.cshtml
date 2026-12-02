@@ -1,0 +1,27 @@
+@inject Microsoft.Extensions.Options.IOptions<ShopOptions> Shop
+@{
+    ViewData["Title"] = "Conditions générales";
+    var shop = Shop.Value;
+}
+<article class="shiny-prose">
+    <h1 class="h2">Conditions générales de vente</h1>
+    <p class="text-muted small">Texte de travail à faire valider avant la mise en ligne.</p>
+
+    <h2 class="h5 mt-4">1. Vendeur</h2>
+    <p>@shop.Name — @ShopOptions.OrPlaceholder(shop.Address) — @ShopOptions.OrPlaceholder(shop.Email)</p>
+
+    <h2 class="h5 mt-4">2. Produits et prix</h2>
+    <p>Les produits sont décrits avec le plus grand soin ; les couleurs peuvent légèrement varier selon les écrans. Les prix sont indiqués en dinars tunisiens (DT), toutes taxes comprises, et peuvent changer à tout moment ; le prix applicable est celui affiché au moment de la commande.</p>
+
+    <h2 class="h5 mt-4">3. Commande</h2>
+    <p>Un compte client est nécessaire pour commander. La commande est confirmée après validation du récapitulatif. Elle est soumise à la disponibilité du stock.</p>
+
+    <h2 class="h5 mt-4">4. Paiement et livraison</h2>
+    <p>Paiement à la livraison uniquement. Voir la page <a asp-area="" asp-controller="Info" asp-action="Delivery">Livraison</a>.</p>
+
+    <h2 class="h5 mt-4">5. Annulation</h2>
+    <p>Vous pouvez annuler une commande tant qu'elle est « En attente ». Le stock est alors restitué.</p>
+
+    <h2 class="h5 mt-4">6. Hygiène et retours</h2>
+    <p>Pour des raisons d'hygiène, les produits cosmétiques ouverts ne sont ni repris ni échangés. En cas de produit endommagé ou erroné, contactez-nous sous 48 heures.</p>
+</article>

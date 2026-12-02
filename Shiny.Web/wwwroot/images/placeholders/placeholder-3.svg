@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Visage">
+  <rect width="400" height="400" fill="#f3dccb"/>
+  <g fill="none" stroke="#8a5a3c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".85"><circle cx="200" cy="170" r="75"/><path d="M165 160h0M235 160h0M170 205c20 20 40 20 60 0"/></g>
+  <text x="200" y="350" text-anchor="middle" font-family="Georgia,serif" font-size="26" letter-spacing="6" fill="#8a5a3c" opacity=".7">SHINY</text>
+</svg>

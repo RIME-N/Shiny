@@ -1,3 +1,4 @@
+@model HomeIndexViewModel
 @{
     ViewData["Title"] = "Accueil";
 }
@@ -5,5 +6,35 @@
 <section class="shiny-hero text-center rounded-4 p-5">
     <h1 class="display-4">SHINY</h1>
     <p class="lead">Your Beauty, Your Shine</p>
-    <p class="mb-0">Notre boutique de cosmétiques arrive bientôt.</p>
+    <a class="btn btn-primary btn-lg" asp-area="" asp-controller="Catalog" asp-action="Index">Découvrir la boutique</a>
+</section>
+
+@if (Model.Categories.Count > 0)
+{
+    <section class="mt-5" aria-labelledby="cat-title">
+        <h2 id="cat-title" class="h4 mb-3">Nos catégories</h2>
+        <div class="d-flex flex-wrap gap-2">
+            @foreach (var c in Model.Categories)
+            {
+                <a class="btn btn-outline-secondary rounded-pill" asp-area="" asp-controller="Catalog" asp-action="Index" asp-route-category="@c.Id">@c.Name</a>
+            }
+        </div>
+    </section>
+}
+
+<section class="mt-5" aria-labelledby="new-title">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <h2 id="new-title" class="h4 mb-0">Nouveautés</h2>
+        <a asp-area="" asp-controller="Catalog" asp-action="Index">Tout voir</a>
+    </div>
+    @if (Model.Latest.Count == 0)
+    {
+        <p class="text-muted">Les premiers produits arrivent bientôt.</p>
+    }
+    else
+    {
+        <div class="row row-cols-2 row-cols-md-4 g-3">
+            @foreach (var item in Model.Latest) { <div class="col"><partial name="_ProductCard" model="item" /></div> }
+        </div>
+    }
 </section>
