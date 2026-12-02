@@ -1,0 +1,15 @@
+<script>
+    (function () {
+        var text = document.getElementById('ColorCode');
+        var picker = document.getElementById('ColorPicker');
+        if (!text || !picker) { return; }
+
+        if (/^#[0-9A-Fa-f]{6}$/.test(text.value)) {
+            picker.value = text.value;
+        }
+
+        picker.addEventListener('input', function () {
+            text.value = picker.value.toUpperCase();
+        });
+    })();
+</script>

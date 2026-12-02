@@ -57,3 +57,42 @@
         border-bottom: 1px solid var(--shiny-beige);
     }
 }
+
+/* =====================================================================
+   Partie 3 : tableaux et pastilles d'état de l'administration
+   ===================================================================== */
+.shiny-admin .table {
+    --bs-table-hover-bg: #fbe9f0;
+    --bs-table-hover-color: var(--shiny-ink);
+}
+
+/* Pastilles d'état (remplacent le vert / gris / rouge / jaune de Bootstrap) */
+.shiny-badge {
+    display: inline-block;
+    font-weight: 600;
+    font-size: .75em;
+    line-height: 1.2;
+    padding: .35em .65em;
+    border: 1px solid transparent;
+    border-radius: 2rem;
+}
+.shiny-badge-active {
+    background: var(--shiny-blush);
+    border-color: #f0b3c9;
+    color: #5c1233;
+}
+.shiny-badge-inactive {
+    background: var(--shiny-beige);
+    border-color: #ddd0c3;
+    color: #6b5b60;
+}
+.shiny-badge-low {
+    background: #f6ecd3;
+    border-color: #e3cf9c;
+    color: #6b4e12;
+}
+.shiny-badge-out {
+    background: var(--shiny-ink);
+    border-color: var(--shiny-ink);
+    color: #fff;
+}

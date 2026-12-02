@@ -1,0 +1,53 @@
+@model Shiny.Web.ViewModels.Admin.PagerViewModel
+
+@functions {
+    private Dictionary<string, string> RouteFor(int page)
+    {
+        return new Dictionary<string, string>(Model.RouteValues) { ["page"] = page.ToString() };
+    }
+}
+
+@if (Model.TotalPages > 1)
+{
+    var start = Math.Max(1, Model.Page - 3);
+    var end = Math.Min(Model.TotalPages, Model.Page + 3);
+
+    <nav aria-label="Pagination">
+        <ul class="pagination flex-wrap">
+            <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="@Model.Action" asp-all-route-data="RouteFor(Math.Max(1, Model.Page - 1))">Précédent</a>
+            </li>
+
+            @if (start > 1)
+            {
+                <li class="page-item"><a class="page-link" asp-action="@Model.Action" asp-all-route-data="RouteFor(1)">1</a></li>
+            }
+
+            @if (start > 2)
+            {
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+            }
+
+            @for (var i = start; i <= end; i++)
+            {
+                <li class="page-item @(i == Model.Page ? "active" : "")">
+                    <a class="page-link" asp-action="@Model.Action" asp-all-route-data="RouteFor(i)">@i</a>
+                </li>
+            }
+
+            @if (end < Model.TotalPages - 1)
+            {
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+            }
+
+            @if (end < Model.TotalPages)
+            {
+                <li class="page-item"><a class="page-link" asp-action="@Model.Action" asp-all-route-data="RouteFor(Model.TotalPages)">@Model.TotalPages</a></li>
+            }
+
+            <li class="page-item @(Model.Page == Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="@Model.Action" asp-all-route-data="RouteFor(Math.Min(Model.TotalPages, Model.Page + 1))">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+}

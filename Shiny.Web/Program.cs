@@ -24,6 +24,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // --- Comptes, rôles et cookie de connexion (partie 2) ---
 builder.Services.AddShinyIdentity();
 
+// --- Administration du catalogue : images produits (partie 3, lot A) ---
+builder.Services.AddCatalogAdmin();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -33,6 +36,9 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+// Sert les images téléversées pendant l'exécution (partie 3, lot A) :
+// MapStaticAssets ne connaît que les fichiers présents à la compilation.
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication(); // doit précéder UseAuthorization

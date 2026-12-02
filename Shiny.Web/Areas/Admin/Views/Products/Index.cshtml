@@ -1,0 +1,140 @@
+@using Shiny.Web.Areas.Admin.Helpers
+@using Shiny.Web.ViewModels.Admin
+@model ProductListViewModel
+@{
+    ViewData["Title"] = "Produits";
+
+    var returnUrl = Context.Request.Path.Value + Context.Request.QueryString.Value;
+
+    // Critères conservés par la pagination.
+    var route = new Dictionary<string, string>();
+    if (!string.IsNullOrEmpty(Model.Search)) { route["search"] = Model.Search; }
+    if (Model.CategoryId.HasValue) { route["categoryId"] = Model.CategoryId.Value.ToString(); }
+    if (Model.Status != "all") { route["status"] = Model.Status; }
+
+    var pager = new PagerViewModel(Model.Result.Page, Model.Result.TotalPages, "Index", route);
+}
+
+<partial name="_CatalogNav" />
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Produits <span class="text-muted fs-6">(@Model.Result.TotalCount)</span></h1>
+    <a class="btn btn-primary" asp-action="Create">Ajouter un produit</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <input type="search" name="search" value="@Model.Search" class="form-control" placeholder="Nom ou SKU" />
+    </div>
+    <div class="col-md-3">
+        <select name="categoryId" class="form-select">
+            <option value="">Toutes les catégories</option>
+            @foreach (var category in Model.Categories)
+            {
+                <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="status" class="form-select">
+            <option value="all" selected="@(Model.Status == "all")">Tous les états</option>
+            <option value="active" selected="@(Model.Status == "active")">Actifs</option>
+            <option value="inactive" selected="@(Model.Status == "inactive")">Inactifs</option>
+        </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary flex-grow-1">Filtrer</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Effacer</a>
+    </div>
+</form>
+
+@if (Model.Result.Items.Count == 0)
+{
+    <div class="alert alert-info">Aucun produit ne correspond à votre recherche.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th style="width:64px"></th>
+                    <th>Produit</th>
+                    <th>Catégorie</th>
+                    <th class="text-end">Prix</th>
+                    <th class="text-center">Variantes</th>
+                    <th class="text-center">Stock</th>
+                    <th>État</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Result.Items)
+                {
+                    <tr>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.MainImageUrl))
+                            {
+                                <img src="@item.MainImageUrl" alt="" class="rounded" style="width:48px;height:48px;object-fit:cover" />
+                            }
+                            else
+                            {
+                                <div class="rounded bg-light border" style="width:48px;height:48px"></div>
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@item.Id" class="fw-semibold text-decoration-none">@item.Name</a>
+                        </td>
+                        <td>@item.CategoryName</td>
+                        <td class="text-end text-nowrap">@AdminFormat.Price(item.BasePrice)</td>
+                        <td class="text-center">
+                            @item.ActiveVariantCount / @item.VariantCount
+                            @if (item.ActiveVariantCount == 0)
+                            {
+                                <div><span class="shiny-badge shiny-badge-low">Aucune variante active</span></div>
+                            }
+                        </td>
+                        <td class="text-center">
+                            @if (item.TotalStock <= 0)
+                            {
+                                <span class="shiny-badge shiny-badge-out">Rupture</span>
+                            }
+                            else
+                            {
+                                @item.TotalStock
+                            }
+                        </td>
+                        <td>
+                            @if (item.IsActive)
+                            {
+                                <span class="shiny-badge shiny-badge-active">Actif</span>
+                            }
+                            else
+                            {
+                                <span class="shiny-badge shiny-badge-inactive">Inactif</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id">Détails</a>
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@item.Id">Modifier</a>
+
+                            <form asp-action="ToggleActive" asp-route-id="@item.Id" method="post" class="d-inline">
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                    @(item.IsActive ? "Désactiver" : "Activer")
+                                </button>
+                            </form>
+
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Supprimer ce produit, ses variantes et ses images ?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="_Pager" model="pager" />
+}

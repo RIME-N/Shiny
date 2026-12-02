@@ -1,0 +1,24 @@
+@model Shiny.Web.ViewModels.Admin.VariantFormViewModel
+@{
+    ViewData["Title"] = "Modifier la variante";
+}
+
+<partial name="_CatalogNav" />
+
+<h1 class="h3 mb-1">Modifier la variante</h1>
+<p class="text-muted">Produit : <strong>@Model.ProductName</strong></p>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="col-xl-8 px-0">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <partial name="_VariantForm" model="Model" />
+
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.ProductId" class="btn btn-outline-secondary">Annuler</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <partial name="_VariantColorScript" />
+}

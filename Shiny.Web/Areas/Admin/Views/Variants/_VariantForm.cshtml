@@ -1,0 +1,92 @@
+@using System.Globalization
+@model Shiny.Web.ViewModels.Admin.VariantFormViewModel
+@{
+    var priceText = Model.VariantPrice.HasValue
+        ? Model.VariantPrice.Value.ToString("0.###", CultureInfo.InvariantCulture)
+        : string.Empty;
+    var pickerColor = !string.IsNullOrEmpty(Model.ColorCode) ? Model.ColorCode : "#cccccc";
+}
+
+<input type="hidden" asp-for="ProductId" />
+
+<div class="card mb-3">
+    <div class="card-header">Variante</div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="VariantName" class="form-label"></label>
+                <input asp-for="VariantName" class="form-control" maxlength="100" placeholder="ex. Rouge passion" />
+                <span asp-validation-for="VariantName" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Sku" class="form-label"></label>
+                <input asp-for="Sku" class="form-control" maxlength="50" placeholder="ex. LEVRES-ROUGE-01" />
+                <span asp-validation-for="Sku" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ColorName" class="form-label"></label>
+                <input asp-for="ColorName" class="form-control" maxlength="50" placeholder="ex. Rouge" />
+                <span asp-validation-for="ColorName" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ColorCode" class="form-label"></label>
+                <div class="input-group">
+                    <input type="color" id="ColorPicker" class="form-control form-control-color" value="@pickerColor" title="Choisir une couleur" />
+                    <input asp-for="ColorCode" class="form-control" maxlength="7" placeholder="#B0003A" />
+                </div>
+                <div class="form-text">Facultatif. Laissez vide si le produit n'a pas de teinte.</div>
+                <span asp-validation-for="ColorCode" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label for="VariantPrice" class="form-label">Prix propre à la variante (DT)</label>
+                <input type="number" id="VariantPrice" name="VariantPrice" class="form-control"
+                       step="0.001" min="0" max="999999.999" value="@priceText" />
+                <div class="form-text">Vide = prix de base du produit (@Model.ProductBasePrice.ToString("0.###", CultureInfo.InvariantCulture) DT).</div>
+                <span asp-validation-for="VariantPrice" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="StockQuantity" class="form-label"></label>
+                <input asp-for="StockQuantity" class="form-control" type="number" min="0" />
+                <span asp-validation-for="StockQuantity" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="LowStockThreshold" class="form-label"></label>
+                <input asp-for="LowStockThreshold" class="form-control" type="number" min="0" />
+                <span asp-validation-for="LowStockThreshold" class="text-danger"></span>
+            </div>
+
+            <div class="col-12">
+                <div class="form-check">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label"></label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header">Image de la variante (facultative)</div>
+    <div class="card-body">
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <div class="mb-3">
+                <img src="@Model.ImageUrl" alt="Image actuelle" class="rounded border" style="max-height:120px" />
+                <div class="form-check mt-2">
+                    <input asp-for="RemoveImage" class="form-check-input" />
+                    <label asp-for="RemoveImage" class="form-check-label"></label>
+                </div>
+            </div>
+        }
+
+        <input type="file" name="Image" class="form-control" accept=".jpg,.jpeg,.jfif,.png,.webp" />
+        <div class="form-text">JPG, JFIF, PNG ou WEBP, 2 Mo maximum.</div>
+        <span asp-validation-for="Image" class="text-danger"></span>
+    </div>
+</div>

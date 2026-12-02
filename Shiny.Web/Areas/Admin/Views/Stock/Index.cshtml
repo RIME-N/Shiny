@@ -1,0 +1,119 @@
+@using Shiny.Web.ViewModels.Admin
+@model StockListViewModel
+@{
+    ViewData["Title"] = "Stocks";
+
+    var route = new Dictionary<string, string>();
+    if (Model.Filter != "all") { route["filter"] = Model.Filter; }
+    if (!string.IsNullOrEmpty(Model.Search)) { route["search"] = Model.Search; }
+
+    var pager = new PagerViewModel(Model.Result.Page, Model.Result.TotalPages, "Index", route);
+}
+
+<partial name="_CatalogNav" />
+
+<h1 class="h3 mb-3">Stocks par variante</h1>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-action="Index" asp-route-search="@Model.Search"
+       class="btn btn-sm @(Model.Filter == "all" ? "btn-primary" : "btn-outline-primary")">Toutes</a>
+    <a asp-action="Index" asp-route-filter="low" asp-route-search="@Model.Search"
+       class="btn btn-sm @(Model.Filter == "low" ? "btn-warning" : "btn-outline-warning")">Stock faible (@Model.LowCount)</a>
+    <a asp-action="Index" asp-route-filter="out" asp-route-search="@Model.Search"
+       class="btn btn-sm @(Model.Filter == "out" ? "btn-danger" : "btn-outline-danger")">Ruptures (@Model.OutCount)</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <input type="hidden" name="filter" value="@Model.Filter" />
+    <div class="col-md-6">
+        <input type="search" name="search" value="@Model.Search" class="form-control" placeholder="Produit, variante ou SKU" />
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary">Rechercher</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Effacer</a>
+    </div>
+</form>
+
+@if (Model.Result.Items.Count == 0)
+{
+    <div class="alert alert-info">Aucune variante ne correspond à ces critères.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Produit / variante</th>
+                    <th>SKU</th>
+                    <th>État du stock</th>
+                    <th style="width:130px">Quantité</th>
+                    <th style="width:130px">Seuil d'alerte</th>
+                    <th class="text-end"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Result.Items)
+                {
+                    var formId = "stock-" + row.VariantId;
+
+                    <tr>
+                        <td>
+                            @* Formulaire vide : les champs de la ligne y sont rattachés par l'attribut form. *@
+                            <form id="@formId" asp-action="Update" method="post"></form>
+
+                            <div class="d-flex align-items-center gap-2">
+                                @if (!string.IsNullOrEmpty(row.ColorCode))
+                                {
+                                    <span class="d-inline-block rounded-circle border" style="width:18px;height:18px;background:@row.ColorCode"></span>
+                                }
+                                <div>
+                                    <a asp-controller="Products" asp-action="Details" asp-route-id="@row.ProductId" class="fw-semibold text-decoration-none">@row.ProductName</a>
+                                    <div class="text-muted small">
+                                        @row.VariantName
+                                        @if (!row.IsActive || !row.ProductIsActive)
+                                        {
+                                            <span class="shiny-badge shiny-badge-inactive ms-1">Inactif</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><code>@row.Sku</code></td>
+                        <td>
+                            @switch (row.State)
+                            {
+                                case StockState.Out:
+                                    <span class="shiny-badge shiny-badge-out">Rupture</span>
+                                    break;
+                                case StockState.Low:
+                                    <span class="shiny-badge shiny-badge-low">Stock faible</span>
+                                    break;
+                                default:
+                                    <span class="shiny-badge shiny-badge-active">OK</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
+                            <input type="number" name="StockQuantity" form="@formId" value="@row.StockQuantity"
+                                   min="0" max="1000000" class="form-control form-control-sm" required />
+                        </td>
+                        <td>
+                            <input type="number" name="LowStockThreshold" form="@formId" value="@row.LowStockThreshold"
+                                   min="0" max="1000000" class="form-control form-control-sm" required />
+                        </td>
+                        <td class="text-end">
+                            <input type="hidden" name="VariantId" form="@formId" value="@row.VariantId" />
+                            <input type="hidden" name="Filter" form="@formId" value="@Model.Filter" />
+                            <input type="hidden" name="Search" form="@formId" value="@Model.Search" />
+                            <input type="hidden" name="Page" form="@formId" value="@Model.Result.Page" />
+                            <button type="submit" form="@formId" class="btn btn-sm btn-primary">Enregistrer</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="_Pager" model="pager" />
+}
