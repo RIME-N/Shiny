@@ -4,6 +4,7 @@
     var selectable = Model.Variants.FirstOrDefault(v => v.Stock != ProductStockState.OutOfStock);
     var selected = Model.NeedsVariantChoice ? selectable : Model.Variants.FirstOrDefault();
     var shownPrice = selected?.Price ?? Model.MinPrice;
+    var canBuy = selected is not null && selected.Stock != ProductStockState.OutOfStock;
 }
 
 <nav aria-label="Fil d'Ariane">
@@ -48,6 +49,13 @@
             @(selected is null ? "Rupture de stock" : selected.StockText)
         </p>
 
+        @* Panier (partie 4, lot A) : la variante et la quantité sont revérifiées par le serveur. *@
+        <form asp-area="" asp-controller="Cart" asp-action="Add" method="post" id="add-to-cart-form">
+        <input type="hidden" name="productId" value="@Model.Id" />
+        @if (!Model.NeedsVariantChoice && Model.Variants.Count == 1)
+        {
+            <input type="hidden" name="variant" value="@Model.Variants[0].Id" />
+        }
         @if (Model.NeedsVariantChoice)
         {
             <fieldset class="mb-3">
@@ -73,12 +81,20 @@
         <div class="d-flex align-items-end gap-3 mb-3">
             <div>
                 <label for="qty" class="form-label small mb-1">Quantité</label>
-                <input id="qty" type="number" class="form-control" style="width:6rem" min="1" max="@Math.Max(1, selected?.MaxQuantity ?? 1)" value="1" disabled="@(selected is null || selected.Stock == ProductStockState.OutOfStock)" />
+                <input id="qty" name="quantity" type="number" class="form-control" style="width:6rem" min="1" max="@Math.Max(1, selected?.MaxQuantity ?? 1)" value="1" disabled="@(!canBuy)" />
             </div>
-            <button id="add-to-cart" type="button" class="btn btn-primary btn-lg" disabled
-                    title="Le panier sera disponible dans une prochaine partie du projet.">Ajouter au panier</button>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <button id="add-to-cart" type="submit" class="btn btn-primary btn-lg" disabled="@(!canBuy)">Ajouter au panier</button>
+            }
+            else
+            {
+                <a class="btn btn-primary btn-lg" asp-area="" asp-controller="Account" asp-action="Login"
+                   asp-route-returnUrl="@Context.Request.Path">Se connecter pour acheter</a>
+            }
         </div>
-        <p class="small text-muted">Le panier sera activé prochainement. Paiement à la livraison · livraison en Tunisie.</p>
+        </form>
+        <p class="small text-muted">Paiement à la livraison · livraison en Tunisie.</p>
 
         <hr />
         <h2 class="h6">Description</h2>

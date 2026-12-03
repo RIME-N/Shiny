@@ -22,4 +22,10 @@ public class ProductCardViewModel
 
     /// <summary>Codes couleur des variantes actives (pastilles sur la carte).</summary>
     public IReadOnlyList<string> Colors { get; set; } = [];
+
+    /// <summary>
+    /// Partie 4 (panier) : identifiant de l'unique variante active et en stock, pour le bouton « Ajouter » de la carte.
+    /// Null si le produit a plusieurs variantes (le choix se fait sur la fiche) ou s'il est en rupture.
+    /// </summary>
+    public int? QuickAddVariantId { get; set; }
 }

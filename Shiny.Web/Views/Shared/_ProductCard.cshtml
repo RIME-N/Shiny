@@ -21,9 +21,30 @@
                 @foreach (var color in Model.Colors) { <span class="shiny-swatch" style="background-color:@color"></span> }
             </div>
         }
-        <p class="mt-auto mb-0 shiny-price">
-            @if (Model.OldPrice is decimal old) { <del class="text-muted small me-1">@Money.Format(old)</del> }
-            <strong>@Money.Format(Model.Price)</strong>
-        </p>
+        <div class="mt-auto d-flex align-items-center justify-content-between gap-2">
+            <p class="mb-0 shiny-price">
+                @if (Model.OldPrice is decimal old) { <del class="text-muted small me-1">@Money.Format(old)</del> }
+                <strong>@Money.Format(Model.Price)</strong>
+            </p>
+            @* Ajout direct (partie 4, lot A) : seulement pour un produit à variante unique en stock. *@
+            @if (Model.QuickAddVariantId is int quickVariantId)
+            {
+                if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-area="" asp-controller="Cart" asp-action="Add" method="post" class="shiny-card-action">
+                        <input type="hidden" name="variant" value="@quickVariantId" />
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                        <button type="submit" class="btn btn-sm btn-outline-primary" aria-label="Ajouter @Model.Name au panier">Ajouter</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="btn btn-sm btn-outline-primary shiny-card-action" asp-area="" asp-controller="Account" asp-action="Login"
+                       asp-route-returnUrl="@Url.Action("Details", "Catalog", new { area = "", id = Model.Id })"
+                       aria-label="Se connecter pour ajouter @Model.Name au panier">Ajouter</a>
+                }
+            }
+        </div>
     </div>
 </article>
