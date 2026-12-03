@@ -152,3 +152,234 @@
         width: 12rem;
     }
 }
+/* ===== Cartes produit : image carrée fixe, quelle que soit la photo ===== */
+.shiny-product-media {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+    min-height: 0;
+}
+
+    .shiny-product-media img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+.shiny-product-card .card-title {
+    min-height: 2.4em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.shiny-gallery-main {
+    position: relative;
+}
+
+    .shiny-gallery-main img {
+        position: absolute;
+        inset: 0;
+    }
+
+/* ===== Une seule couleur : #a3245c (aplat) ===== */
+.navbar .dropdown-menu {
+    --bs-dropdown-link-active-bg: #a3245c;
+    --bs-dropdown-link-active-color: #fff;
+    --bs-dropdown-link-hover-bg: #fbd3e0;
+    --bs-dropdown-link-hover-color: #861c4a;
+    background: #fff;
+    border: 1px solid #f1c4d6;
+    border-radius: 1rem;
+    padding: .5rem;
+    min-width: 15rem;
+    box-shadow: 0 .75rem 1.5rem rgba(163, 36, 92, .15);
+}
+
+    .navbar .dropdown-menu .dropdown-item {
+        border-radius: .65rem;
+        padding: .45rem .75rem;
+    }
+
+        .navbar .dropdown-menu .dropdown-item:hover,
+        .navbar .dropdown-menu .dropdown-item:focus {
+            background: #fbd3e0;
+            color: #861c4a;
+        }
+
+        .navbar .dropdown-menu .dropdown-item.active,
+        .navbar .dropdown-menu .dropdown-item:active {
+            background: #a3245c;
+            color: #fff;
+        }
+
+        .navbar .dropdown-menu .dropdown-item > span:last-child {
+            min-width: 1.7rem;
+            text-align: center;
+            padding: .1rem .5rem;
+            border-radius: 999px;
+            font-size: .75rem;
+            font-weight: 600;
+            opacity: 1 !important;
+            background: #fbd3e0;
+            color: #861c4a;
+        }
+
+        .navbar .dropdown-menu .dropdown-item.active > span:last-child {
+            background: rgba(255, 255, 255, .25);
+            color: #fff;
+        }
+
+.shiny-badge-new {
+    background: #a3245c;
+    color: #fff;
+}
+
+.shiny-badges .text-bg-dark {
+    background: #861c4a !important;
+}
+
+.pagination {
+    --bs-pagination-color: #a3245c;
+    --bs-pagination-hover-color: #861c4a;
+    --bs-pagination-active-bg: #a3245c;
+    --bs-pagination-active-border-color: #a3245c;
+}
+
+    .pagination .page-item.active .page-link {
+        background-image: none;
+    }
+
+.btn-check:checked + .shiny-variant {
+    background: #a3245c;
+    border-color: #a3245c;
+    color: #fff;
+}
+
+.shiny-thumb.active,
+.shiny-thumb:focus-visible {
+    border-color: #a3245c;
+}
+/* ===== Pied de page SHINY (palette : #2b2024, #a3245c, #861c4a, #fbd3e0) ===== */
+.shiny-site-footer {
+    background: #2b2024;
+    color: rgba(255, 255, 255, .78);
+    border-top: 4px solid #a3245c;
+}
+
+    .shiny-site-footer a {
+        color: rgba(255, 255, 255, .78);
+        text-decoration: none;
+    }
+
+        .shiny-site-footer a:hover,
+        .shiny-site-footer a:focus-visible {
+            color: #fbd3e0;
+            text-decoration: underline;
+        }
+
+/* Bandeau d'avantages */
+.shiny-footer-perks {
+    background: #fbd3e0;
+    color: #861c4a;
+    padding: 1rem 0;
+}
+
+    .shiny-footer-perks a {
+        color: #861c4a;
+        text-decoration: underline;
+    }
+
+        .shiny-footer-perks a:hover {
+            color: #a3245c;
+        }
+
+/* Colonnes */
+.shiny-footer-main {
+    padding-top: 3rem;
+    padding-bottom: 2.5rem;
+}
+
+.shiny-footer-logo {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: .25em;
+    color: #fff;
+    margin-bottom: .25rem;
+}
+
+.shiny-footer-tagline {
+    color: #fbd3e0;
+    font-style: italic;
+    margin-bottom: 1rem;
+}
+
+.shiny-footer-title {
+    font-size: .85rem;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #fff;
+    margin-bottom: 1rem;
+    padding-bottom: .5rem;
+    border-bottom: 2px solid #a3245c;
+    display: inline-block;
+}
+
+.shiny-footer-links li {
+    margin-bottom: .5rem;
+}
+
+.shiny-footer-contact li {
+    display: flex;
+    gap: .65rem;
+    align-items: flex-start;
+    margin-bottom: .75rem;
+}
+
+.shiny-footer-contact svg {
+    flex: none;
+    margin-top: .15rem;
+    color: #fbd3e0;
+}
+
+/* Réseaux sociaux */
+.shiny-social {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    background: #a3245c;
+    color: #fff !important;
+    transition: background-color .15s ease, transform .15s ease;
+}
+
+    .shiny-social:hover,
+    .shiny-social:focus-visible {
+        background: #861c4a;
+        transform: translateY(-2px);
+        text-decoration: none !important;
+    }
+
+/* Barre du bas */
+.shiny-footer-bottom {
+    background: rgba(0, 0, 0, .25);
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    padding: .9rem 0;
+    font-size: .85rem;
+    color: rgba(255, 255, 255, .65);
+}
+/* Pied de page : fond un cran plus clair (même teinte, plus de lumière) */
+.shiny-site-footer {
+    background: #3d2b33;
+}
+
+.shiny-footer-bottom {
+    background: rgba(0, 0, 0, .18);
+}
