@@ -31,6 +31,9 @@ builder.Services.AddCatalogAdmin();
 // --- Catalogue public et contact (partie 3, Étudiant B) ---
 builder.Services.AddShinyCatalog(builder.Configuration);
 
+// --- Panier (partie 4, lot A) ---
+builder.Services.AddShinyCart();
+
 
 var app = builder.Build();
 

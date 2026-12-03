@@ -18,6 +18,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
 
+    // Partie 4, lot A : panier.
+    public DbSet<Cart> Carts => Set<Cart>();
+    public DbSet<CartItem> CartItems => Set<CartItem>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Obligatoire : configure les tables Identity.

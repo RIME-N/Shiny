@@ -25,7 +25,8 @@ public static class ProductMapper
             Price = p.BasePrice,
             InStock = active.Any(v => v.StockQuantity > 0),
             IsNew = p.CreatedAt >= DateTime.UtcNow.AddDays(-NewProductDays),
-            Colors = active.Where(v => !string.IsNullOrEmpty(v.ColorCode)).Select(v => v.ColorCode!).Take(6).ToList()
+            Colors = active.Where(v => !string.IsNullOrEmpty(v.ColorCode)).Select(v => v.ColorCode!).Take(6).ToList(),
+            QuickAddVariantId = active.Count == 1 && active[0].StockQuantity > 0 ? (int?)active[0].Id : null
         };
     }
 

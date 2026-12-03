@@ -1,0 +1,85 @@
+/* Panier (partie 4, lot A). Utilise les variables de shiny-theme.css. */
+
+/* ---------- Lien du menu ---------- */
+.shiny-cart-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+}
+.shiny-cart-icon {
+    flex-shrink: 0;
+}
+.shiny-cart-count {
+    background: var(--shiny-rose);
+    color: #fff;
+    font-size: .7rem;
+    min-width: 1.35rem;
+}
+
+/* ---------- Bouton « Ajouter » d'une carte produit ---------- */
+/* Au-dessus du lien étiré (stretched-link) qui couvre toute la carte. */
+.shiny-card-action {
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+}
+
+/* ---------- Lignes du panier ---------- */
+.shiny-cart-line {
+    border: 1px solid rgba(43, 32, 36, .08);
+    border-radius: 1rem;
+    background: #fff;
+}
+.shiny-cart-line.is-unavailable {
+    background: var(--shiny-cream);
+}
+.shiny-cart-line.is-unavailable .shiny-cart-thumb {
+    opacity: .5;
+    filter: grayscale(1);
+}
+.shiny-cart-thumb {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: .75rem;
+    background: var(--shiny-beige);
+    display: block;
+}
+.shiny-cart-info {
+    min-width: 0;
+}
+.shiny-cart-qty {
+    width: 5rem;
+}
+
+/* ---------- Récapitulatif ---------- */
+.shiny-cart-summary {
+    border: 1px solid rgba(43, 32, 36, .08);
+    border-radius: 1rem;
+    background: #fff;
+}
+@media (min-width: 992px) {
+    .shiny-cart-summary {
+        position: sticky;
+        top: 5.5rem;
+    }
+}
+.shiny-cart-total {
+    color: var(--shiny-rose);
+}
+
+/* ---------- Panier vide ---------- */
+.shiny-cart-empty {
+    background: var(--shiny-beige);
+    color: var(--shiny-ink);
+}
+.shiny-cart-empty svg {
+    color: var(--shiny-rose);
+}
+
+@media (max-width: 575.98px) {
+    .shiny-cart-thumb {
+        width: 72px;
+        height: 72px;
+    }
+}
