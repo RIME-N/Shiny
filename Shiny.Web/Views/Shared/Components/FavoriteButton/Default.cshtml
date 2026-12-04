@@ -1,0 +1,30 @@
+@model Shiny.Web.ViewComponents.FavoriteButtonModel
+@{
+    const string heart = "M12 20.5s-7.5-4.6-9.6-9.3A5.4 5.4 0 0 1 12 6.4a5.4 5.4 0 0 1 9.6 4.8c-2.1 4.7-9.6 9.3-9.6 9.3z";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var cls = "shiny-heart" + (Model.Compact ? " shiny-heart-compact" : " shiny-heart-labeled btn btn-outline-primary btn-sm");
+}
+@if (Model.IsAuthenticated)
+{
+    <form asp-area="" asp-controller="Favorites" asp-action="Toggle" method="post"
+          class="shiny-heart-form @(Model.Compact ? "shiny-heart-overlay" : "")" data-favorite-form>
+        <input type="hidden" name="productId" value="@Model.ProductId" />
+        <input type="hidden" name="returnUrl" value="@returnUrl" />
+        <button type="submit" class="@cls @(Model.IsFavorite ? "is-active" : "")" aria-pressed="@(Model.IsFavorite ? "true" : "false")"
+                aria-label="@(Model.IsFavorite ? "Retirer des favoris" : "Ajouter aux favoris")"
+                data-label-on="Retirer des favoris" data-label-off="Ajouter aux favoris">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="@heart" /></svg>
+            @if (!Model.Compact) { <span class="shiny-heart-text">@(Model.IsFavorite ? "Retirer des favoris" : "Ajouter aux favoris")</span> }
+        </button>
+    </form>
+}
+else
+{
+    <div class="shiny-heart-form @(Model.Compact ? "shiny-heart-overlay" : "")">
+        <a class="@cls" asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl"
+           aria-label="Se connecter pour ajouter aux favoris" title="Se connecter pour ajouter aux favoris">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="@heart" /></svg>
+            @if (!Model.Compact) { <span class="shiny-heart-text">Ajouter aux favoris</span> }
+        </a>
+    </div>
+}

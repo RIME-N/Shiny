@@ -1,0 +1,34 @@
+@using Shiny.Web.Services.Promo
+@model AppliedPromo?
+<div class="shiny-promo-box mb-3">
+    @if (Model is null)
+    {
+        <form asp-area="" asp-controller="Promo" asp-action="Apply" method="post">
+            <label for="promo-code" class="form-label small fw-semibold mb-1">Code promo</label>
+            <div class="input-group input-group-sm">
+                <input id="promo-code" name="code" type="text" class="form-control text-uppercase" maxlength="30"
+                       autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex. BIENVENUE10" required />
+                <button type="submit" class="btn btn-outline-primary">Appliquer</button>
+            </div>
+        </form>
+    }
+    else
+    {
+        var ok = Model.Evaluation.IsValid;
+        <div class="shiny-promo-applied @(ok ? "is-valid" : "is-refused")" role="status">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <span class="badge shiny-promo-badge">@Model.Code</span>
+                    @if (!string.IsNullOrWhiteSpace(Model.Description)) { <span class="small text-muted ms-1">@Model.Description</span> }
+                </div>
+                <form asp-area="" asp-controller="Promo" asp-action="Remove" method="post">
+                    <button type="submit" class="btn btn-sm btn-link text-danger p-0" aria-label="Retirer le code @Model.Code">Retirer</button>
+                </form>
+            </div>
+            <p class="small mb-0 mt-1 @(ok ? "text-success" : "text-danger fw-semibold")">
+                @if (ok) { <text>Réduction appliquée : -@Shiny.Web.Models.Money.Format(Model.Evaluation.Discount)</text> }
+                else { <text>Code non appliqué : @Model.Evaluation.Message</text> }
+            </p>
+        </div>
+    }
+</div>

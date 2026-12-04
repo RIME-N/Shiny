@@ -1,0 +1,19 @@
+@model Shiny.Web.ViewComponents.FavoritesLinkModel
+<li class="nav-item">
+    @if (Model.IsAuthenticated)
+    {
+        <a class="nav-link shiny-fav-link" asp-area="" asp-controller="Favorites" asp-action="Index" aria-label="Mes favoris (@Model.Count)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.5s-7.5-4.6-9.6-9.3A5.4 5.4 0 0 1 12 6.4a5.4 5.4 0 0 1 9.6 4.8c-2.1 4.7-9.6 9.3-9.6 9.3z" /></svg>
+            <span class="d-lg-none">Favoris</span>
+            <span class="badge rounded-pill shiny-cart-count shiny-fav-count" data-favorites-count @(Model.Count == 0 ? "hidden" : null)>@Model.Count</span>
+        </a>
+    }
+    else
+    {
+        <a class="nav-link shiny-fav-link" asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Favorites"
+           aria-label="Se connecter pour voir mes favoris">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.5s-7.5-4.6-9.6-9.3A5.4 5.4 0 0 1 12 6.4a5.4 5.4 0 0 1 9.6 4.8c-2.1 4.7-9.6 9.3-9.6 9.3z" /></svg>
+            <span class="d-lg-none">Favoris</span>
+        </a>
+    }
+</li>

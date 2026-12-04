@@ -1,0 +1,156 @@
+/* Favoris et codes promo (partie 4, lot B). Utilise les variables de shiny-theme.css. */
+
+/* ---------- Cœur ---------- */
+.shiny-heart {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    color: var(--shiny-rose);
+    line-height: 1;
+}
+.shiny-heart svg {
+    fill: transparent;
+    transition: fill .15s ease, transform .15s ease;
+}
+.shiny-heart.is-active svg {
+    fill: var(--shiny-rose);
+}
+.shiny-heart:active svg {
+    transform: scale(.88);
+}
+
+/* Cœur rond posé sur la photo d'une carte, au-dessus du lien étiré (stretched-link). */
+.shiny-heart-overlay {
+    position: absolute;
+    top: .5rem;
+    right: .5rem;
+    z-index: 3;
+    margin: 0;
+}
+.shiny-heart-compact {
+    width: 2.5rem;           /* cible tactile confortable sur téléphone */
+    height: 2.5rem;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .92);
+    box-shadow: 0 1px 4px rgba(43, 32, 36, .18);
+    padding: 0;
+}
+.shiny-heart-compact:hover,
+.shiny-heart-compact:focus-visible {
+    background: var(--shiny-blush);
+    color: var(--shiny-rose-dark);
+}
+.shiny-heart-labeled.is-active {
+    background: var(--shiny-blush);
+    border-color: var(--shiny-rose);
+    color: var(--shiny-rose-dark);
+}
+.shiny-product-card {
+    position: relative;
+}
+
+/* ---------- Lien du menu ---------- */
+.shiny-fav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+}
+.shiny-fav-count[hidden] {
+    display: none;
+}
+
+/* ---------- Page Mes favoris ---------- */
+.shiny-fav-toolbar {
+    background: #fff;
+    border: 1px solid rgba(43, 32, 36, .08);
+    border-radius: .75rem;
+    padding: .65rem 1rem;
+}
+.shiny-fav-card {
+    border: 1px solid rgba(43, 32, 36, .08);
+    border-radius: 1rem;
+    background: #fff;
+    overflow: hidden;
+}
+.shiny-fav-card.is-unavailable {
+    background: var(--shiny-cream);
+}
+.shiny-fav-card.is-unavailable .shiny-fav-media img {
+    opacity: .55;
+    filter: grayscale(1);
+}
+.shiny-fav-media {
+    position: relative;
+    display: block;
+    aspect-ratio: 1 / 1;
+    overflow: hidden; /* le cadre reste carré même avec une grande image */
+    background: var(--shiny-beige);
+}
+
+    .shiny-fav-media img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        object-fit: cover; /* recadre au centre, sans déformer */
+        display: block;
+    }
+.shiny-fav-state {
+    position: absolute;
+    left: .6rem;
+    bottom: .6rem;
+}
+.min-w-0 {
+    min-width: 0;
+}
+
+/* ---------- Code promo dans le panier ---------- */
+.shiny-promo-box {
+    padding-top: .25rem;
+}
+.shiny-promo-applied {
+    border-radius: .75rem;
+    padding: .6rem .75rem;
+    background: var(--shiny-cream);
+    border: 1px dashed var(--shiny-rose);
+}
+.shiny-promo-applied.is-refused {
+    border-color: #dc3545;
+}
+.shiny-promo-badge {
+    background: var(--shiny-rose);
+    color: #fff;
+    letter-spacing: .04em;
+}
+
+/* ---------- Administration des codes promo ---------- */
+.promo-status {
+    font-weight: 600;
+}
+.promo-status-active { background: #e3f4e8; color: #17692f; }
+.promo-status-inactive { background: #ececec; color: #555; }
+.promo-status-scheduled { background: var(--shiny-blush); color: var(--shiny-rose-dark); }
+.promo-status-expired { background: #fbe4e6; color: #a1242e; }
+.promo-status-exhausted { background: #fff0d6; color: #8a5a00; }
+.promo-code-cell {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 700;
+    letter-spacing: .03em;
+}
+
+/* Boutons « outline » de ce lot : couleur de la charte (Bootstrap les laisserait bleus). */
+.shiny-promo-box .btn-outline-primary,
+.shiny-heart-labeled.btn-outline-primary,
+.shiny-admin .btn-outline-primary {
+    --bs-btn-color: var(--shiny-rose);
+    --bs-btn-border-color: var(--shiny-rose);
+    --bs-btn-hover-bg: var(--shiny-rose);
+    --bs-btn-hover-border-color: var(--shiny-rose);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: var(--shiny-rose-dark);
+    --bs-btn-active-border-color: var(--shiny-rose-dark);
+    --bs-btn-active-color: #fff;
+}

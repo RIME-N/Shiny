@@ -100,7 +100,7 @@ else
             <div class="card shiny-cart-summary">
                 <div class="card-body">
                     <h2 id="summary-title" class="h5 mb-3">Récapitulatif</h2>
-
+                    @await Component.InvokeAsync("PromoBox", new { subtotal = Model.Subtotal, productDiscount = Model.ProductDiscountTotal })
                     <dl class="row mb-0">
                         <dt class="col-7 fw-normal">Sous-total (@buyableCount @(buyableCount > 1 ? "articles" : "article"))</dt>
                         <dd class="col-5 text-end mb-2">@Money.Format(Model.Subtotal)</dd>

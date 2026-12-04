@@ -1,0 +1,15 @@
+@model Shiny.Web.ViewModels.Promo.PromoCodeFormViewModel
+@{
+    ViewData["Title"] = "Modifier le code " + Model.Code;
+}
+<link rel="stylesheet" href="~/css/shiny-favorites.css" asp-append-version="true" />
+<h1 class="h3 mb-4">Modifier le code <span class="promo-code-cell">@Model.Code</span></h1>
+<div class="card shiny-card"><div class="card-body p-4">
+    <form asp-area="Admin" asp-controller="PromoCodes" asp-action="Edit" asp-route-id="@Model.Id" method="post" novalidate>
+        <partial name="_Form" model="Model" />
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Annuler</a>
+        </div>
+    </form>
+</div></div>
