@@ -1,0 +1,130 @@
+@using Shiny.Web.ViewModels.Favorites
+@model FavoritesViewModel
+@{
+    ViewData["Title"] = "Mes favoris";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <h1 class="h3 mb-0">Mes favoris <span class="text-muted fs-6">(@Model.Count)</span></h1>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="shiny-cart-empty text-center rounded-4 p-5">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M12 20.5s-7.5-4.6-9.6-9.3A5.4 5.4 0 0 1 12 6.4a5.4 5.4 0 0 1 9.6 4.8c-2.1 4.7-9.6 9.3-9.6 9.3z" />
+        </svg>
+        <h2 class="h5 mt-3">Vous n'avez pas encore de favoris</h2>
+        <p class="text-muted">Touchez le cœur d'un produit pour le retrouver ici.</p>
+        <a class="btn btn-primary" asp-area="" asp-controller="Catalog" asp-action="Index">Découvrir la boutique</a>
+    </div>
+}
+else
+{
+    <form asp-area="" asp-controller="Favorites" asp-action="Transfer" method="post" id="favorites-form">
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-3 shiny-fav-toolbar">
+            @if (Model.AvailableCount > 0)
+            {
+                <div class="form-check mb-0">
+                    <input class="form-check-input" type="checkbox" id="fav-select-all" data-select-all />
+                    <label class="form-check-label" for="fav-select-all">Tout sélectionner</label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm ms-sm-auto">Ajouter la sélection au panier</button>
+            }
+            else
+            {
+                <p class="small text-muted mb-0">Aucun de vos favoris n'est disponible pour le moment.</p>
+            }
+        </div>
+
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+            @for (var i = 0; i < Model.Items.Count; i++)
+            {
+                var item = Model.Items[i];
+                var canAdd = item.CanAddToCart;
+                var preselected = item.Variants.FirstOrDefault(v => v.InStock)?.Id ?? 0;
+                var maxQty = Math.Max(1, item.Variants.Where(v => v.InStock).Select(v => v.MaxQuantity).DefaultIfEmpty(1).Max());
+
+                <div class="col">
+                    <article class="card shiny-fav-card h-100 @(canAdd ? "" : "is-unavailable")">
+                        <input type="hidden" name="Items[@i].ProductId" value="@item.ProductId" />
+                        <a class="shiny-fav-media" asp-area="" asp-controller="Catalog" asp-action="Details" asp-route-id="@item.ProductId" aria-label="Voir @item.Name">
+                            <img src="@item.ImageUrl" alt="@item.Name" loading="lazy" width="400" height="400" />
+                            @if (!canAdd) { <span class="badge text-bg-dark shiny-fav-state">@item.AvailabilityText</span> }
+                        </a>
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div class="min-w-0">
+                                    <p class="small text-muted mb-1">@item.CategoryName</p>
+                                    <h2 class="h6 mb-1">
+                                        <a class="text-reset text-decoration-none" asp-area="" asp-controller="Catalog" asp-action="Details" asp-route-id="@item.ProductId">@item.Name</a>
+                                    </h2>
+                                </div>
+                                @if (canAdd)
+                                {
+                                    <div class="form-check flex-shrink-0">
+                                        <input class="form-check-input" type="checkbox" name="Items[@i].Selected" value="true" id="sel-@item.ProductId"
+                                               data-select-item aria-label="Sélectionner @item.Name" />
+                                        <input type="hidden" name="Items[@i].Selected" value="false" />
+                                    </div>
+                                }
+                            </div>
+
+                            <p class="mb-1 shiny-price">
+                                @if (item.PricesDiffer) { <span class="small text-muted">À partir de </span> }
+                                <strong>@Money.Format(item.Price)</strong>
+                            </p>
+                            <p class="small fw-semibold mb-2 @(item.Availability == FavoriteAvailability.Available ? "text-success" : "text-danger")" role="status">@item.AvailabilityText</p>
+
+                            @if (canAdd)
+                            {
+                                <div class="row g-2 align-items-end mb-2">
+                                    @if (item.NeedsVariantChoice)
+                                    {
+                                        <div class="col">
+                                            <label class="form-label small mb-1" for="var-@item.ProductId">Option</label>
+                                            <select class="form-select form-select-sm" id="var-@item.ProductId" name="Items[@i].VariantId">
+                                                @foreach (var v in item.Variants)
+                                                {
+                                                    <option value="@v.Id" selected="@(v.Id == preselected)" disabled="@(!v.InStock)">@v.Name@(v.InStock ? "" : " (épuisé)")</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <input type="hidden" name="Items[@i].VariantId" value="@preselected" />
+                                    }
+                                    <div class="col-4">
+                                        <label class="form-label small mb-1" for="qty-@item.ProductId">Qté</label>
+                                        <input class="form-control form-control-sm" id="qty-@item.ProductId" type="number" min="1" max="@maxQty" value="1" name="Items[@i].Quantity" />
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="mt-auto d-flex flex-wrap align-items-center gap-2">
+                                @if (canAdd)
+                                {
+                                    <button type="submit" name="Only" value="@item.ProductId" class="btn btn-sm btn-primary">Ajouter au panier</button>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-sm btn-primary" disabled>Indisponible</button>
+                                }
+                                <button type="submit" class="btn btn-sm btn-link text-danger px-0 ms-auto"
+                                        formaction="@Url.Action("Toggle", "Favorites", new { area = "" })"
+                                        formmethod="post" name="productId" value="@item.ProductId"
+                                        aria-label="Retirer @item.Name des favoris" formnovalidate>Retirer</button>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+        <input type="hidden" name="returnUrl" value="/Favorites" />
+    </form>
+}
+
+@section Scripts {
+    <script src="~/js/favorites.js" asp-append-version="true"></script>
+}

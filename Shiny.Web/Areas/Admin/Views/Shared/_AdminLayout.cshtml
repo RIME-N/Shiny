@@ -50,6 +50,10 @@
                         <a class="nav-link @(currentController == "Categories" ? "active" : "")"
                            asp-area="Admin" asp-controller="Categories" asp-action="Index">Catégories</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "PromoCodes" ? "active" : "")"
+                           asp-area="Admin" asp-controller="PromoCodes" asp-action="Index">Codes promo</a>
+                    </li>
                     <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Commandes <small>(Partie 6)</small></span></li>
                     <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Clients <small>(Partie 8)</small></span></li>
                     <li class="nav-item">
