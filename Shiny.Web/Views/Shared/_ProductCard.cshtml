@@ -1,5 +1,6 @@
 @model ProductCardViewModel
 <article class="card shiny-product-card h-100">
+    @await Component.InvokeAsync("FavoriteButton", new { productId = Model.Id, compact = true })
     <a class="shiny-product-media" asp-area="" asp-controller="Catalog" asp-action="Details" asp-route-id="@Model.Id"
        aria-label="Voir @Model.Name">
         <img src="@Model.ImageUrl" alt="@Model.Name" loading="lazy" width="400" height="400" />

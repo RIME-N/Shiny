@@ -38,6 +38,7 @@
     <div class="col-md-6">
         <p class="text-muted small mb-1">@Model.CategoryName @if (Model.IsNew) { <span class="badge shiny-badge-new ms-1">Nouveau</span> }</p>
         <h1 class="h2">@Model.Name</h1>
+    <div class="mb-2">@await Component.InvokeAsync("FavoriteButton", new { productId = Model.Id })</div>
         @if (!string.IsNullOrWhiteSpace(Model.ShortDescription)) { <p class="lead fs-6">@Model.ShortDescription</p> }
 
         <p class="shiny-price-big mb-1">

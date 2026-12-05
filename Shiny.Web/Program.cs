@@ -33,6 +33,7 @@ builder.Services.AddShinyCatalog(builder.Configuration);
 
 // --- Panier (partie 4, lot A) ---
 builder.Services.AddShinyCart();
+builder.Services.AddShinyFavoritesAndPromo();
 
 
 var app = builder.Build();
@@ -71,5 +72,7 @@ await app.SeedIdentityAsync();
 
 // Produits de démonstration (Développement seulement, voir appsettings.Development.json).
 await app.SeedDemoCatalogAsync();
+await app.SeedDemoPromoCodesAsync();
+
 
 app.Run();
