@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="Shiny.Web.Tests/Shiny.Web.Tests.csproj" />
   <Project Path="Shiny.Web/Shiny.Web.csproj" />
 </Solution>
