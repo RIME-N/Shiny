@@ -56,6 +56,8 @@ builder.Services.AddShinyStockJournal();
 // --- Messagerie administrateur (partie 9, lot A) ---
 builder.Services.AddShinyContactAdmin();
 
+// --- Chatbot Shiny Beauty Assistant (Groq) ---
+builder.Services.AddShinyChatbot(builder.Configuration);
 
 var app = builder.Build();
 
@@ -75,6 +77,7 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication(); // doit précéder UseAuthorization
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapStaticAssets();

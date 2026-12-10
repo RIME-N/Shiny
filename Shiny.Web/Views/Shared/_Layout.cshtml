@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="~/css/shiny-catalog.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/shiny-cart.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/shiny-favorites.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/chatbot.css" asp-append-version="true" />
 </head>
 <body class="d-flex flex-column min-vh-100">
     <a class="visually-hidden-focusable" href="#main-content">Aller au contenu</a>
@@ -90,11 +91,13 @@
     </main>
 
     <partial name="_PublicFooter" />
+    @await Component.InvokeAsync("Chatbot")
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
     <script src="~/js/favorites.js" asp-append-version="true"></script>
+    <script src="~/js/chatbot.js" asp-append-version="true"></script>
 </body>
 </html>
