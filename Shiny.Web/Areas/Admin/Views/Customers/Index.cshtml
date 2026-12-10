@@ -1,0 +1,68 @@
+@using Shiny.Web.Services.Orders
+@model Shiny.Web.ViewModels.Customers.CustomerListViewModel
+@{
+    ViewData["Title"] = "Clients";
+}
+
+<h1 class="h3 mb-3">Clients <span class="text-muted fs-6">(@Model.TotalCount)</span></h1>
+
+<form method="get" class="row g-2 align-items-end mb-3" asp-area="Admin" asp-controller="Customers" asp-action="Index">
+    <div class="col-12 col-md-6">
+        <label for="q" class="form-label small mb-1">Rechercher</label>
+        <input id="q" name="q" value="@Model.Query" class="form-control form-control-sm" maxlength="60" placeholder="Nom, e-mail ou téléphone" />
+    </div>
+    <div class="col-8 col-md-3">
+        <label for="state" class="form-label small mb-1">Compte</label>
+        <select id="state" name="state" class="form-select form-select-sm">
+            <option value="">Tous</option>
+            <option value="active" selected="@(Model.State == "active")">Actifs</option>
+            <option value="inactive" selected="@(Model.State == "inactive")">Désactivés</option>
+        </select>
+    </div>
+    <div class="col-4 col-md-3"><button class="btn btn-outline-primary btn-sm w-100" type="submit">Filtrer</button></div>
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="alert alert-light border">Aucun client ne correspond à cette recherche.</div>
+}
+else
+{
+    <div class="table-responsive card shiny-card">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Client</th>
+                    <th scope="col">Contact</th>
+                    <th scope="col">Gouvernorat</th>
+                    <th scope="col">Inscrit le</th>
+                    <th scope="col" class="text-end">Commandes</th>
+                    <th scope="col" class="text-end">Total livré</th>
+                    <th scope="col">Compte</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model.Items)
+                {
+                    <tr>
+                        <th scope="row">@c.FullName</th>
+                        <td class="small">@c.Email<div class="text-muted">@c.Phone</div></td>
+                        <td>@c.Region</td>
+                        <td class="small text-nowrap">@(OrderRules.Local(c.CreatedAt)[..10])</td>
+                        <td class="text-end">@c.OrderCount</td>
+                        <td class="text-end text-nowrap">@Money.Format(c.TotalSpent)</td>
+                        <td><span class="shiny-badge @(c.IsActive ? "shiny-badge-active" : "shiny-badge-inactive")">@(c.IsActive ? "Actif" : "Désactivé")</span></td>
+                        <td class="text-end"><a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@c.Id">Fiche</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    Func<int, Dictionary<string, string?>> route = p => new Dictionary<string, string?>
+    {
+        ["q"] = Model.Query, ["state"] = Model.State, ["page"] = p.ToString()
+    };
+    <partial name="_SimplePager" model="(Model.Page, Model.TotalPages, route)" />
+}

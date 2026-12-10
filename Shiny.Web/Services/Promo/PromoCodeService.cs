@@ -9,7 +9,7 @@ public class PromoCodeService(ApplicationDbContext db, TimeProvider timeProvider
     private DateOnly Today => PromoRules.Today(timeProvider.GetUtcNow());
 
     public async Task<AppliedPromo?> GetAppliedAsync(
-        string userId, decimal subtotal, decimal productDiscount, CancellationToken ct = default)
+        string userId, decimal subtotal, decimal productDiscount, decimal? nonDiscounted = null, CancellationToken ct = default)
     {
         var applied = await db.Set<CartPromo>()
             .AsNoTracking()
@@ -23,14 +23,14 @@ public class PromoCodeService(ApplicationDbContext db, TimeProvider timeProvider
         }
 
         var evaluation = PromoRules.Evaluate(
-            applied, Today, subtotal, productDiscount, await UserUsageAsync(userId, applied.Id, ct));
+            applied, Today, subtotal, productDiscount, await UserUsageAsync(userId, applied.Id, ct), nonDiscounted);
 
         return new AppliedPromo(applied.Id, applied.Code, applied.Description,
             applied.DiscountType, applied.DiscountValue, evaluation);
     }
 
     public async Task<PromoEvaluation> ApplyAsync(
-        string userId, string? code, decimal subtotal, decimal productDiscount, CancellationToken ct = default)
+        string userId, string? code, decimal subtotal, decimal productDiscount, decimal? nonDiscounted = null, CancellationToken ct = default)
     {
         var normalized = PromoRules.Normalize(code);
         if (normalized.Length == 0)
@@ -40,7 +40,7 @@ public class PromoCodeService(ApplicationDbContext db, TimeProvider timeProvider
 
         var promo = await db.Set<PromoCode>().AsNoTracking().FirstOrDefaultAsync(p => p.Code == normalized, ct);
         var evaluation = PromoRules.Evaluate(
-            promo, Today, subtotal, productDiscount, promo is null ? 0 : await UserUsageAsync(userId, promo.Id, ct));
+            promo, Today, subtotal, productDiscount, promo is null ? 0 : await UserUsageAsync(userId, promo.Id, ct), nonDiscounted);
 
         if (!evaluation.IsValid || promo is null)
         {

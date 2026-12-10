@@ -1,0 +1,83 @@
+@using Shiny.Web.Services.Orders
+@model Shiny.Web.ViewModels.Customers.CustomerDetailsViewModel
+@{
+    ViewData["Title"] = Model.FullName;
+}
+
+<nav aria-label="Fil d'Ariane" class="mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a asp-action="Index">Clients</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.FullName</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">@Model.FullName <span class="shiny-badge @(Model.IsActive ? "shiny-badge-active" : "shiny-badge-inactive") ms-2 align-middle">@(Model.IsActive ? "Actif" : "Désactivé")</span></h1>
+    @if (!Model.IsCurrentAdmin)
+    {
+        <form method="post" asp-action="SetActive" asp-route-id="@Model.Id"
+              onsubmit="@(Model.IsActive ? "return confirm('Désactiver ce compte ? La cliente ne pourra plus se connecter.');" : null)">
+            <input type="hidden" name="active" value="@((!Model.IsActive).ToString().ToLowerInvariant())" />
+            @if (Model.IsActive)
+            {
+                <button type="submit" class="btn btn-shiny-remove">Désactiver le compte</button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-primary">Réactiver le compte</button>
+            }
+        </form>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shiny-card mb-4"><div class="card-body">
+            <h2 class="h5 mb-3">Coordonnées</h2>
+            <dl class="mb-0 small">
+                <dt>E-mail</dt><dd>@Model.Email</dd>
+                <dt>Téléphone</dt><dd>@(Model.Phone ?? "—")</dd>
+                <dt>Adresse du profil</dt><dd>@(string.IsNullOrWhiteSpace(Model.Address) ? "—" : $"{Model.Address}, {Model.City}, {Model.Region}")</dd>
+                <dt>Date de naissance</dt><dd>@(Model.DateOfBirth?.ToString("dd/MM/yyyy") ?? "Non renseignée")</dd>
+                <dt>Inscrite le</dt><dd class="mb-0">@OrderRules.Local(Model.CreatedAt)</dd>
+            </dl>
+        </div></div>
+
+        <div class="card shiny-card"><div class="card-body">
+            <h2 class="h5 mb-3">Activité</h2>
+            <p class="mb-1">@Model.OrderCount commande(s), dont @Model.DeliveredCount livrée(s)</p>
+            <p class="mb-0">Total livré : <strong>@Money.Format(Model.TotalSpent)</strong></p>
+        </div></div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shiny-card"><div class="card-body">
+            <h2 class="h5 mb-3">Historique des commandes</h2>
+            @if (Model.Orders.Count == 0)
+            {
+                <p class="text-muted mb-0">Aucune commande.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th scope="col">Commande</th><th scope="col">Date</th><th scope="col" class="text-end">Articles</th><th scope="col" class="text-end">Total</th><th scope="col">Statut</th></tr></thead>
+                        <tbody>
+                            @foreach (var o in Model.Orders)
+                            {
+                                <tr>
+                                    <td><a asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id">@o.OrderNumber</a></td>
+                                    <td class="small text-nowrap">@OrderRules.Local(o.OrderDate)</td>
+                                    <td class="text-end">@o.ItemCount</td>
+                                    <td class="text-end text-nowrap">@Money.Format(o.TotalAmount)</td>
+                                    <td><partial name="_StatusBadge" model="(o.StatusLabel, o.StatusClass)" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (Model.OrderCount > Model.Orders.Count) { <p class="small text-muted mt-2 mb-0">Les 20 dernières commandes sont affichées.</p> }
+            }
+        </div></div>
+    </div>
+</div>

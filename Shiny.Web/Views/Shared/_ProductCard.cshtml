@@ -22,6 +22,10 @@
                 @foreach (var color in Model.Colors) { <span class="shiny-swatch" style="background-color:@color"></span> }
             </div>
         }
+        @if (Model.AverageRating is double avg)
+        {
+            <p class="small mb-2"><partial name="_Stars" model="(avg, Model.ReviewCount)" /> <span class="text-muted">(@Model.ReviewCount)</span></p>
+        }
         <div class="mt-auto d-flex align-items-center justify-content-between gap-2">
             <p class="mb-0 shiny-price">
                 @if (Model.OldPrice is decimal old) { <del class="text-muted small me-1">@Money.Format(old)</del> }

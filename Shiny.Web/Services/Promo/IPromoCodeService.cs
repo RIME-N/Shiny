@@ -4,10 +4,10 @@ namespace Shiny.Web.Services.Promo;
 public interface IPromoCodeService
 {
     /// <summary>Code appliqué au panier, revérifié maintenant (dates, limites, minimum). Null si aucun code.</summary>
-    Task<AppliedPromo?> GetAppliedAsync(string userId, decimal subtotal, decimal productDiscount, CancellationToken ct = default);
+    Task<AppliedPromo?> GetAppliedAsync(string userId, decimal subtotal, decimal productDiscount, decimal? nonDiscounted = null, CancellationToken ct = default);
 
     /// <summary>Vérifie puis applique le code (il remplace un éventuel code déjà appliqué). Refusé : rien n'est enregistré.</summary>
-    Task<PromoEvaluation> ApplyAsync(string userId, string? code, decimal subtotal, decimal productDiscount, CancellationToken ct = default);
+    Task<PromoEvaluation> ApplyAsync(string userId, string? code, decimal subtotal, decimal productDiscount, decimal? nonDiscounted = null, CancellationToken ct = default);
 
     Task RemoveAsync(string userId, CancellationToken ct = default);
 

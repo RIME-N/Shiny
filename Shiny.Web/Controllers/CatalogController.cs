@@ -5,10 +5,35 @@ using Shiny.Web.ViewModels;
 
 namespace Shiny.Web.Controllers;
 
-/// <summary>Catalogue public : liste (recherche, filtres, tri, pagination) et fiche produit.</summary>
-public class CatalogController(ICatalogService catalog, ILogger<CatalogController> logger) : Controller
+/// <summary>Catalogue public : liste (recherche, filtres, tri, pagination), page Soldes et fiche produit.</summary>
+public class CatalogController(
+    ICatalogService catalog,
+    ProductViewFactory views,
+    ILogger<CatalogController> logger) : Controller
 {
-    public async Task<IActionResult> Index([FromQuery] CatalogRequest request, CancellationToken ct)
+    public Task<IActionResult> Index([FromQuery] CatalogRequest request, CancellationToken ct)
+        => ListAsync(request, isSalesPage: false, ct);
+
+    /// <summary>Partie 5 : tous les produits en solde, avec les mêmes filtres et tris que la boutique (§ 7.2).</summary>
+    public Task<IActionResult> Sales([FromQuery] CatalogRequest request, CancellationToken ct)
+    {
+        request.OnSaleOnly = true;
+        return ListAsync(request, isSalesPage: true, ct);
+    }
+
+    public async Task<IActionResult> Details(int id, CancellationToken ct)
+    {
+        var product = await catalog.GetProductAsync(id, ct);
+        if (product is null)
+        {
+            return NotFound();
+        }
+
+        var related = await catalog.GetRelatedAsync(product.Id, product.CategoryId, 4, ct);
+        return View(await views.ToDetailsAsync(product, related, ct));
+    }
+
+    private async Task<IActionResult> ListAsync(CatalogRequest request, bool isSalesPage, CancellationToken ct)
     {
         var minPrice = ParsePrice(request.MinPrice);
         var maxPrice = ParsePrice(request.MaxPrice);
@@ -26,16 +51,19 @@ public class CatalogController(ICatalogService catalog, ILogger<CatalogControlle
             MinPrice = minPrice,
             MaxPrice = maxPrice,
             InStockOnly = request.InStockOnly,
+            OnSaleOnly = request.OnSaleOnly,
             Sort = sort,
             Page = Math.Max(1, request.Page)
         };
 
         CatalogPage page;
         IReadOnlyList<CategorySummary> categories;
+        IReadOnlyList<ProductCardViewModel> cards;
         try
         {
             page = await catalog.SearchAsync(filter, ct);
             categories = await catalog.GetCategorySummariesAsync(ct);
+            cards = await views.ToCardsAsync(page.Items, ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -45,7 +73,7 @@ public class CatalogController(ICatalogService catalog, ILogger<CatalogControlle
 
         var model = new CatalogIndexViewModel
         {
-            Items = page.Items.Select(ProductMapper.ToCard).ToList(),
+            Items = cards,
             Categories = categories,
             Query = filter.Query,
             CategoryId = filter.CategoryId,
@@ -53,6 +81,8 @@ public class CatalogController(ICatalogService catalog, ILogger<CatalogControlle
             MinPrice = minPrice?.ToString(CultureInfo.InvariantCulture),
             MaxPrice = maxPrice?.ToString(CultureInfo.InvariantCulture),
             InStockOnly = filter.InStockOnly,
+            OnSaleOnly = filter.OnSaleOnly,
+            IsSalesPage = isSalesPage,
             Sort = sort,
             Page = page.Page,
             TotalPages = page.TotalPages,
@@ -62,22 +92,10 @@ public class CatalogController(ICatalogService catalog, ILogger<CatalogControlle
         // Page demandée au-delà de la dernière : on revient à la dernière en gardant les critères.
         if (page.TotalPages > 0 && filter.Page > page.TotalPages)
         {
-            return RedirectToAction(nameof(Index), model.RouteValues(page.TotalPages));
+            return RedirectToAction(model.Action, model.RouteValues(page.TotalPages));
         }
 
-        return View(model);
-    }
-
-    public async Task<IActionResult> Details(int id, CancellationToken ct)
-    {
-        var product = await catalog.GetProductAsync(id, ct);
-        if (product is null)
-        {
-            return NotFound();
-        }
-
-        var related = await catalog.GetRelatedAsync(product.Id, product.CategoryId, 4, ct);
-        return View(ProductMapper.ToDetails(product, related));
+        return View("Index", model);
     }
 
     /// <summary>Lit un prix saisi avec « . » ou « , » ; ignore les valeurs négatives ou absurdes.</summary>

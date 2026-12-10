@@ -18,7 +18,7 @@ public class PromoCartService(CartService inner, IPromoCodeService promo) : ICar
             return cart;
         }
 
-        var applied = await promo.GetAppliedAsync(userId, cart.Subtotal, cart.ProductDiscountTotal, ct);
+        var applied = await promo.GetAppliedAsync(userId, cart.Subtotal, cart.ProductDiscountTotal, cart.NonDiscountedSubtotal, ct);
         if (applied is { Evaluation.IsValid: true })
         {
             cart.PromoDiscountTotal = applied.Evaluation.Discount;

@@ -1,0 +1,102 @@
+@using Shiny.Web.Models.Entities
+@using Shiny.Web.Services.Orders
+@model Shiny.Web.ViewModels.Orders.OrderDetailsViewModel
+@{
+    ViewData["Title"] = $"Commande {Model.OrderNumber}";
+}
+
+<nav aria-label="Fil d'Ariane" class="mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a asp-action="Index">Mes commandes</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.OrderNumber</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Commande @Model.OrderNumber</h1>
+    <partial name="_StatusBadge" model="(Model.StatusLabel, Model.StatusClass)" />
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shiny-card mb-4">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Articles</h2>
+                @foreach (var l in Model.Lines)
+                {
+                    <div class="d-flex gap-3 align-items-center py-2 border-bottom">
+                        <img src="@l.ImageUrl" alt="" width="56" height="56" class="rounded" style="object-fit:cover" loading="lazy" />
+                        <div class="flex-grow-1">
+                            <a class="fw-semibold text-decoration-none" asp-controller="Catalog" asp-action="Details" asp-route-id="@l.ProductId">@l.ProductName</a>
+                            <div class="small text-muted">@l.VariantName · Quantité : @l.Quantity</div>
+                            @if (Model.Status == OrderStatus.Delivered)
+                            {
+                                <a class="small" asp-controller="Catalog" asp-action="Details" asp-route-id="@l.ProductId" asp-fragment="reviews">Donner ou modifier mon avis</a>
+                            }
+                            @if (l.DiscountAmount > 0)
+                            {
+                                <div class="small"><del class="text-muted">@Money.Format(l.RegularUnitPrice)</del> <span class="shiny-sale-price">@Money.Format(l.UnitPrice)</span></div>
+                            }
+                            else
+                            {
+                                <div class="small">@Money.Format(l.UnitPrice) l'unité</div>
+                            }
+                        </div>
+                        <strong class="text-nowrap">@Money.Format(l.LineTotal)</strong>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card shiny-card">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Suivi</h2>
+                <ol class="shiny-timeline">
+                    @foreach (var h in Model.History)
+                    {
+                        <li>
+                            <strong>@h.NewStatusLabel</strong>
+                            <div class="small text-muted">@OrderRules.Local(h.ChangedAt)</div>
+                        </li>
+                    }
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shiny-card mb-4">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Récapitulatif</h2>
+                <partial name="_Amounts" model="Model.Amounts" />
+                <p class="small text-muted mt-2 mb-0">@Model.PaymentMethodLabel · @Model.PaymentStatusLabel</p>
+                <p class="small text-muted mb-0">Passée le @OrderRules.Local(Model.OrderDate)</p>
+            </div>
+        </div>
+
+        <div class="card shiny-card mb-4">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Livraison</h2>
+                <address class="mb-0">
+                    @Model.RecipientName<br />
+                    @Model.AddressLine<br />
+                    @Model.City, @Model.Region<br />
+                    <span class="text-muted">@Model.PhoneNumber</span>
+                    @if (!string.IsNullOrWhiteSpace(Model.AdditionalInformation))
+                    {
+                        <br /><span class="small text-muted">@Model.AdditionalInformation</span>
+                    }
+                </address>
+            </div>
+        </div>
+
+        @if (Model.CanClientCancel)
+        {
+            <form method="post" asp-action="Cancel" asp-route-orderNumber="@Model.OrderNumber"
+                  onsubmit="return confirm('Annuler cette commande ? Cette action est définitive.');">
+                <button type="submit" class="btn btn-shiny-remove w-100"><partial name="_RemoveIcon" /> Annuler la commande</button>
+            </form>
+            <p class="small text-muted mt-2">L'annulation est possible tant que la commande est « En attente ».</p>
+        }
+    </div>
+</div>

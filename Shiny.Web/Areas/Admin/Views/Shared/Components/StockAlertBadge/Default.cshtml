@@ -1,0 +1,5 @@
+@model int
+@if (Model > 0)
+{
+    <span class="badge rounded-pill text-bg-warning ms-1" title="@Model variante(s) en rupture ou en stock faible">@Model<span class="visually-hidden"> alerte(s) de stock</span></span>
+}

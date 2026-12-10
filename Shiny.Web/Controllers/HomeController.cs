@@ -1,12 +1,18 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Shiny.Web.Models;
+using System.Security.Claims;
 using Shiny.Web.Services.Catalog;
+using Shiny.Web.Services.Recommendations;
 using Shiny.Web.ViewModels;
 
 namespace Shiny.Web.Controllers;
 
-public class HomeController(ICatalogService catalog, ILogger<HomeController> logger) : Controller
+public class HomeController(
+    ICatalogService catalog,
+    IRecommendationService recommendations,
+    ProductViewFactory views,
+    ILogger<HomeController> logger) : Controller
 {
     public async Task<IActionResult> Index(CancellationToken ct)
     {
@@ -15,7 +21,18 @@ public class HomeController(ICatalogService catalog, ILogger<HomeController> log
         // La page d'accueil doit s'afficher même si la base est indisponible.
         try
         {
-            model.Latest = (await catalog.GetLatestAsync(8, ct)).Select(ProductMapper.ToCard).ToList();
+            model.Latest = await views.ToCardsAsync(await catalog.GetLatestAsync(8, ct), ct);
+            model.OnSale = await views.ToCardsAsync(await catalog.GetOnSaleAsync(8, ct), ct);
+            model.BestSellers = await views.ToCardsAsync(await catalog.GetBestSellersAsync(4, ct), ct);
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId is not null)
+            {
+                var suggestions = await recommendations.GetForUserAsync(userId, 4, ct);
+                model.Suggestions = await views.ToCardsAsync(suggestions.Products, ct);
+                model.SuggestionsTitle = suggestions.Title;
+            }
+
             model.Categories = await catalog.GetCategorySummariesAsync(ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

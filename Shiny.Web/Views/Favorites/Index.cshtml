@@ -111,10 +111,10 @@ else
                                 {
                                     <button type="button" class="btn btn-sm btn-primary" disabled>Indisponible</button>
                                 }
-                                <button type="submit" class="btn btn-sm btn-link text-danger px-0 ms-auto"
+                                <button type="submit" class="btn-shiny-remove ms-auto"
                                         formaction="@Url.Action("Toggle", "Favorites", new { area = "" })"
                                         formmethod="post" name="productId" value="@item.ProductId"
-                                        aria-label="Retirer @item.Name des favoris" formnovalidate>Retirer</button>
+                                        aria-label="Retirer @item.Name des favoris" formnovalidate><partial name="_RemoveIcon" />Retirer</button>
                             </div>
                         </div>
                     </article>

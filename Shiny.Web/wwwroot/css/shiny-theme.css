@@ -259,3 +259,107 @@
         display: none;
     }
 }
+
+/* =====================================================================
+   Partie 5 : bouton « Retirer » harmonisé (remplace le lien rouge Bootstrap).
+   Pastille douce rose pâle, icône corbeille ; au survol, le rose de la marque.
+   Variante .btn-shiny-remove-sm pour les zones étroites (code promo).
+   ===================================================================== */
+.btn-shiny-remove {
+    --remove-ink: var(--shiny-rose);
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .3rem .75rem;
+    font-size: .85rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--remove-ink);
+    background: transparent;
+    border: 1px solid #f0b3c9;
+    border-radius: 2rem;
+    text-decoration: none;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.btn-shiny-remove svg {
+    flex-shrink: 0;
+}
+.btn-shiny-remove:hover,
+.btn-shiny-remove:focus-visible {
+    color: #fff;
+    background: var(--shiny-rose);
+    border-color: var(--shiny-rose);
+}
+.btn-shiny-remove:focus-visible {
+    outline: 2px solid var(--shiny-rose);
+    outline-offset: 2px;
+}
+.btn-shiny-remove:active {
+    background: var(--shiny-rose-dark);
+    border-color: var(--shiny-rose-dark);
+}
+.btn-shiny-remove:disabled {
+    opacity: .55;
+    pointer-events: none;
+}
+.btn-shiny-remove-sm {
+    padding: .15rem .55rem;
+    font-size: .78rem;
+}
+
+/* Prix soldé (partie 5) */
+.shiny-sale-badge {
+    background: var(--shiny-rose);
+    color: #fff;
+    font-weight: 600;
+}
+.shiny-sale-price,
+.shiny-sale-note {
+    color: var(--shiny-rose);
+}
+
+/* ---------- Pastilles de statut des commandes (partie 6) ---------- */
+.shiny-status {
+    display: inline-block;
+    padding: .2rem .65rem;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+.shiny-status-pending   { background: #fff4de; color: #7a5300; border-color: #f2d9a0; }
+.shiny-status-progress  { background: #fbe4ee; color: #861c4a; border-color: #f0b3c9; }
+.shiny-status-shipping  { background: #e6eefb; color: #1f4a8a; border-color: #b7cdf0; }
+.shiny-status-done      { background: #e3f4e8; color: #1d6b3a; border-color: #aedcbc; }
+.shiny-status-cancelled { background: #eeeaea; color: #5c5256; border-color: #d6cdd0; }
+
+/* Frise de l'historique d'une commande */
+.shiny-timeline { list-style: none; margin: 0; padding: 0 0 0 1.1rem; border-left: 2px solid var(--shiny-blush); }
+.shiny-timeline li { position: relative; padding: 0 0 1rem 1rem; }
+.shiny-timeline li::before {
+    content: ""; position: absolute; left: -1.6rem; top: .35rem;
+    width: .65rem; height: .65rem; border-radius: 50%;
+    background: var(--shiny-rose); box-shadow: 0 0 0 3px var(--shiny-cream);
+}
+.shiny-timeline li:last-child { padding-bottom: 0; }
+
+/* Notifications */
+.shiny-notif-unread { border-left: 3px solid var(--shiny-rose); background: #fff; }
+
+/* ---------- Avis et étoiles (partie 7) ---------- */
+.shiny-stars { color: var(--shiny-gold); letter-spacing: .05em; white-space: nowrap; }
+.shiny-star-off { color: #dccfc4; }
+.shiny-rating-input { display: inline-flex; flex-direction: row-reverse; gap: .15rem; border: 0; padding: 0; margin: 0; }
+.shiny-rating-input input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.shiny-rating-input label { font-size: 1.8rem; line-height: 1; color: #dccfc4; cursor: pointer; }
+.shiny-rating-input input:checked ~ label,
+.shiny-rating-input label:hover,
+.shiny-rating-input label:hover ~ label { color: var(--shiny-gold); }
+.shiny-rating-input input:focus-visible + label { outline: 2px solid var(--shiny-rose); outline-offset: 2px; border-radius: 4px; }
+
+/* ---------- Tableau de bord (partie 8) ---------- */
+.shiny-bar-track { height: .5rem; background: var(--shiny-beige); border-radius: 999px; overflow: hidden; }
+.shiny-bar-fill { height: 100%; background: var(--shiny-rose); border-radius: 999px; }
+.shiny-chart { max-height: 220px; }

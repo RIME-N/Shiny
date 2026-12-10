@@ -2,7 +2,8 @@
     var routeController = ViewContext.RouteData.Values["controller"]?.ToString();
     var routeAction = ViewContext.RouteData.Values["action"]?.ToString();
     var onHome = routeController == "Home" && routeAction == "Index";
-    var onShop = routeController == "Catalog" && string.IsNullOrEmpty(Context.Request.Query["category"]);
+    var onSales = routeController == "Catalog" && routeAction == "Sales";
+    var onShop = routeController == "Catalog" && !onSales && string.IsNullOrEmpty(Context.Request.Query["category"]);
     var onContact = routeController == "Contact";
     var searchText = routeController == "Catalog" ? Context.Request.Query["q"].ToString() : "";
 }
@@ -17,8 +18,7 @@
     <link rel="stylesheet" href="~/css/shiny-theme.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/shiny-catalog.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/shiny-cart.css" asp-append-version="true" />
-    
-    <link rel="stylesheet" href="~/css/shiny-favorites.css" asp-append-version="true" />`
+    <link rel="stylesheet" href="~/css/shiny-favorites.css" asp-append-version="true" />
 </head>
 <body class="d-flex flex-column min-vh-100">
     <a class="visually-hidden-focusable" href="#main-content">Aller au contenu</a>
@@ -46,8 +46,11 @@
                                asp-area="" asp-controller="Catalog" asp-action="Index">Boutique</a>
                         </li>
                         @await Component.InvokeAsync("CategoryMenu")
-                        @* Promotions : partie 4. *@
-                        <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Promotions</span></li>
+                        @* Promotions : page Soldes (partie 5, lot A). *@
+                        <li class="nav-item">
+                            <a class="nav-link @(onSales ? "active" : "")" aria-current="@(onSales ? "page" : null)"
+                               asp-area="" asp-controller="Catalog" asp-action="Sales">Promotions</a>
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link @(onContact ? "active" : "")" aria-current="@(onContact ? "page" : null)"
                                asp-area="" asp-controller="Contact" asp-action="Index">Contact</a>
@@ -65,6 +68,8 @@
                         @* Panier (partie 4, lot A) : lien et nombre d'articles. *@
                         @await Component.InvokeAsync("CartBadge")
                         @await Component.InvokeAsync("FavoritesLink")
+                        @* Notifications (partie 6, lot B). *@
+                        @await Component.InvokeAsync("NotificationBell")
                         <partial name="_LoginPartial" />
                     </ul>
                 </div>

@@ -30,10 +30,31 @@ builder.Services.AddCatalogAdmin();
 
 // --- Catalogue public et contact (partie 3, Étudiant B) ---
 builder.Services.AddShinyCatalog(builder.Configuration);
+builder.Services.AddShinyPricing();   // partie 5 : soldes (avant le panier et les favoris)
 
 // --- Panier (partie 4, lot A) ---
 builder.Services.AddShinyCart();
 builder.Services.AddShinyFavoritesAndPromo();
+
+// --- Commande et validation (partie 6, lot A) ---
+builder.Services.AddShinyOrders();
+builder.Services.AddShinyOrderTracking();
+
+// --- Avis et notes (partie 7, lot A) ---
+builder.Services.AddShinyReviews();
+
+// --- Meilleures ventes et suggestions (partie 7, lot B) ---
+builder.Services.AddShinyRecommendations();
+
+// --- Tableau de bord (partie 8, lot A) ---
+builder.Services.AddShinyDashboard();
+
+// --- Clients, journal des stocks (partie 8, lot B) ---
+builder.Services.AddShinyCustomers();
+builder.Services.AddShinyStockJournal();
+
+// --- Messagerie administrateur (partie 9, lot A) ---
+builder.Services.AddShinyContactAdmin();
 
 
 var app = builder.Build();

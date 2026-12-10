@@ -1,0 +1,102 @@
+@model Shiny.Web.ViewModels.Pricing.DiscountListViewModel
+@{
+    ViewData["Title"] = "Soldes";
+    var states = new[] { ("", "Toutes"), ("active", "En cours"), ("scheduled", "Programmées"), ("expired", "Terminées"), ("inactive", "Désactivées") };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Soldes <span class="text-muted fs-6">(@Model.TotalCount)</span></h1>
+    <a class="btn btn-primary" asp-action="Create">Nouvelle solde</a>
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-3" asp-area="Admin" asp-controller="Discounts" asp-action="Index">
+    <div class="col-12 col-md-5">
+        <label for="q" class="form-label small mb-1">Rechercher</label>
+        <input id="q" name="q" value="@Model.Query" class="form-control form-control-sm" maxlength="50" placeholder="Produit ou nom de la solde" />
+    </div>
+    <div class="col-8 col-md-4">
+        <label for="state" class="form-label small mb-1">État</label>
+        <select id="state" name="state" class="form-select form-select-sm">
+            @foreach (var (value, label) in states)
+            {
+                <option value="@value" selected="@((Model.State ?? "") == value)">@label</option>
+            }
+        </select>
+    </div>
+    <div class="col-4 col-md-3"><button class="btn btn-outline-primary btn-sm w-100" type="submit">Filtrer</button></div>
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="alert alert-light border">Aucune solde ne correspond à cette recherche.</div>
+}
+else
+{
+    <div class="table-responsive card shiny-card">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Produit</th>
+                    <th scope="col">Réduction</th>
+                    <th scope="col" class="text-nowrap">Prix</th>
+                    <th scope="col">Période</th>
+                    <th scope="col">État</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var d in Model.Items)
+                {
+                    <tr>
+                        <td>
+                            <a class="text-decoration-none fw-semibold" asp-area="Admin" asp-controller="Products" asp-action="Details" asp-route-id="@d.ProductId">@d.ProductName</a>
+                            @if (!string.IsNullOrWhiteSpace(d.Label)) { <div class="small text-muted">@d.Label</div> }
+                        </td>
+                        <td class="text-nowrap">@d.ValueLabel</td>
+                        <td class="text-nowrap"><del class="text-muted small me-1">@Money.Format(d.ProductPrice)</del><strong>@Money.Format(d.SalePrice)</strong></td>
+                        <td class="small text-nowrap">@d.StartDate.ToString("dd/MM/yyyy") → @d.EndDate.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <span class="shiny-badge @(d.Status switch {
+                                Shiny.Web.Services.Pricing.DiscountStatus.Active => "shiny-badge-active",
+                                Shiny.Web.Services.Pricing.DiscountStatus.Scheduled => "shiny-badge-low",
+                                _ => "shiny-badge-inactive" })">@d.StatusLabel</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@d.Id">Modifier</a>
+                            <form asp-action="SetActive" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@d.Id" />
+                                <input type="hidden" name="isActive" value="@(d.IsActive ? "false" : "true")" />
+                                <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                                <button type="submit" class="btn btn-sm btn-outline-primary">@(d.IsActive ? "Désactiver" : "Activer")</button>
+                            </form>
+                            <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Supprimer cette solde ?');">
+                                <input type="hidden" name="id" value="@d.Id" />
+                                <button type="submit" class="btn-shiny-remove btn-shiny-remove-sm" aria-label="Supprimer la solde de @d.ProductName"><partial name="_RemoveIcon" />Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="Pagination des soldes" class="mt-3">
+            <ul class="pagination justify-content-center flex-wrap">
+                <li class="page-item @(Model.Page <= 1 ? "disabled" : "")"><a class="page-link" asp-action="Index" asp-all-route-data="@(PageRoute(Model, Model.Page - 1))">Précédent</a></li>
+                <li class="page-item disabled"><span class="page-link">Page @Model.Page / @Model.TotalPages</span></li>
+                <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")"><a class="page-link" asp-action="Index" asp-all-route-data="@(PageRoute(Model, Model.Page + 1))">Suivant</a></li>
+            </ul>
+        </nav>
+    }
+}
+
+@functions {
+    static Dictionary<string, string?> PageRoute(Shiny.Web.ViewModels.Pricing.DiscountListViewModel m, int page) => new()
+    {
+        ["q"] = m.Query,
+        ["state"] = m.State,
+        ["page"] = page.ToString()
+    };
+}

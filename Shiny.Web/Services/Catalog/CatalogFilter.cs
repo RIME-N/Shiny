@@ -7,7 +7,10 @@ public enum CatalogSort
     Newest,
     PriceAsc,
     PriceDesc,
-    NameAsc
+    NameAsc,
+
+    /// <summary>Partie 7 (lot B) : les plus vendus d'abord (commandes livrées).</summary>
+    Popular
 }
 
 /// <summary>Critères du catalogue. Les filtres et le tri se combinent.</summary>
@@ -22,6 +25,16 @@ public sealed class CatalogFilter
     public decimal? MinPrice { get; set; }
     public decimal? MaxPrice { get; set; }
     public bool InStockOnly { get; set; }
+
+    /// <summary>Partie 5 : seulement les produits dont une solde est en cours.</summary>
+    public bool OnSaleOnly { get; set; }
+
+    /// <summary>
+    /// Jour de référence des soldes (heure de Tunisie), rempli par <see cref="CatalogService"/>.
+    /// Sert au filtre « en promotion » et au prix soldé utilisé pour le filtre et le tri par prix.
+    /// </summary>
+    public DateOnly Today { get; set; } = DateOnly.FromDateTime(DateTime.UtcNow);
+
     public CatalogSort Sort { get; set; } = CatalogSort.Newest;
     public int Page { get; set; } = 1;
     public int PageSize { get; set; } = DefaultPageSize;

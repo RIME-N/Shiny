@@ -1,0 +1,24 @@
+@model Shiny.Web.ViewModels.Orders.AmountsViewModel
+<dl class="row mb-0">
+    <dt class="col-7 fw-normal">Sous-total</dt>
+    <dd class="col-5 text-end mb-2">@Money.Format(Model.Subtotal)</dd>
+
+    @if (Model.ProductDiscount > 0)
+    {
+        <dt class="col-7 fw-normal">Soldes</dt>
+        <dd class="col-5 text-end mb-2 text-success">-@Money.Format(Model.ProductDiscount)</dd>
+    }
+    @if (Model.CouponDiscount > 0)
+    {
+        <dt class="col-7 fw-normal">Code promo@(string.IsNullOrEmpty(Model.CouponCode) ? "" : $" ({Model.CouponCode})")</dt>
+        <dd class="col-5 text-end mb-2 text-success">-@Money.Format(Model.CouponDiscount)</dd>
+    }
+
+    <dt class="col-7 fw-normal">Livraison</dt>
+    <dd class="col-5 text-end mb-2">@Money.Format(Model.Shipping)</dd>
+</dl>
+<hr />
+<div class="d-flex justify-content-between align-items-baseline mb-1">
+    <span class="fw-semibold">Total à payer</span>
+    <strong class="fs-4 shiny-cart-total">@Money.Format(Model.Total)</strong>
+</div>

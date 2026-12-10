@@ -23,7 +23,7 @@ public static class CartRules
 
     /// <summary>
     /// Prix unitaire normal : prix propre de la variante, sinon prix de base du produit.
-    /// Partie 5 (soldes) : c'est ici que le PriceService viendra appliquer la réduction.
+    /// Les soldes (partie 5) s'appliquent ensuite avec <c>ActiveDiscount.Apply</c> (voir <c>IPriceService</c>).
     /// </summary>
     public static decimal UnitPrice(decimal? variantPrice, decimal basePrice)
         => decimal.Round(variantPrice ?? basePrice, 3, MidpointRounding.AwayFromZero);

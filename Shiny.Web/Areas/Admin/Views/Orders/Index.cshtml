@@ -1,0 +1,81 @@
+@using Shiny.Web.Models.Entities
+@using Shiny.Web.Services.Orders
+@model Shiny.Web.ViewModels.Orders.OrderListViewModel
+@{
+    ViewData["Title"] = "Commandes";
+}
+
+<h1 class="h3 mb-3">Commandes <span class="text-muted fs-6">(@Model.TotalCount)</span></h1>
+
+<form method="get" class="row g-2 align-items-end mb-3" asp-area="Admin" asp-controller="Orders" asp-action="Index">
+    <div class="col-12 col-md-4">
+        <label for="q" class="form-label small mb-1">Rechercher</label>
+        <input id="q" name="q" value="@Model.Query" class="form-control form-control-sm" maxlength="60" placeholder="N° de commande, client, e-mail, téléphone" />
+    </div>
+    <div class="col-6 col-md-2">
+        <label for="status" class="form-label small mb-1">Statut</label>
+        <select id="status" name="status" class="form-select form-select-sm">
+            <option value="">Tous</option>
+            @foreach (var s in Enum.GetValues<OrderStatus>())
+            {
+                <option value="@s" selected="@(Model.Status == s)">@OrderRules.Label(s)</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <label for="from" class="form-label small mb-1">Du</label>
+        <input id="from" name="from" type="date" value="@Model.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+    </div>
+    <div class="col-6 col-md-2">
+        <label for="to" class="form-label small mb-1">Au</label>
+        <input id="to" name="to" type="date" value="@Model.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+    </div>
+    <div class="col-6 col-md-2"><button class="btn btn-outline-primary btn-sm w-100" type="submit">Filtrer</button></div>
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="alert alert-light border">Aucune commande ne correspond à cette recherche.</div>
+}
+else
+{
+    <div class="table-responsive card shiny-card">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Commande</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Client</th>
+                    <th scope="col">Gouvernorat</th>
+                    <th scope="col" class="text-end">Total</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model.Items)
+                {
+                    <tr>
+                        <th scope="row" class="text-nowrap">@o.OrderNumber</th>
+                        <td class="text-nowrap small">@OrderRules.Local(o.OrderDate)</td>
+                        <td>@o.CustomerName</td>
+                        <td>@o.Region</td>
+                        <td class="text-end text-nowrap">@Money.Format(o.TotalAmount)</td>
+                        <td><partial name="_StatusBadge" model="(o.StatusLabel, o.StatusClass)" /></td>
+                        <td class="text-end"><a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@o.Id">Détails</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    Func<int, Dictionary<string, string?>> route = p => new Dictionary<string, string?>
+    {
+        ["q"] = Model.Query,
+        ["status"] = Model.Status?.ToString(),
+        ["from"] = Model.From?.ToString("yyyy-MM-dd"),
+        ["to"] = Model.To?.ToString("yyyy-MM-dd"),
+        ["page"] = p.ToString()
+    };
+    <partial name="_SimplePager" model="(Model.Page, Model.TotalPages, route)" />
+}

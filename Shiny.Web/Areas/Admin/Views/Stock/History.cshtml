@@ -1,0 +1,84 @@
+@using Shiny.Web.Models.Entities
+@using Shiny.Web.Services.Orders
+@using Shiny.Web.ViewModels.Admin
+@model StockHistoryViewModel
+@{
+    ViewData["Title"] = "Historique des stocks";
+    var route = new Dictionary<string, string>();
+    if (Model.VariantId is int vid) { route["variantId"] = vid.ToString(); }
+    if (Model.Reason is StockMovementReason r) { route["reason"] = r.ToString(); }
+    var pager = new PagerViewModel(Model.Result.Page, Model.Result.TotalPages, "History", route);
+}
+
+<partial name="_CatalogNav" />
+
+<nav aria-label="Fil d'Ariane" class="mb-2">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a asp-action="Index">Stocks</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Historique</li>
+    </ol>
+</nav>
+
+<h1 class="h3 mb-3">Historique des mouvements @if (Model.VariantTitle is not null) { <span class="fs-6 text-muted">— @Model.VariantTitle</span> }</h1>
+
+<form method="get" class="row g-2 align-items-end mb-3" asp-action="History">
+    @if (Model.VariantId is int id) { <input type="hidden" name="variantId" value="@id" /> }
+    <div class="col-8 col-md-4">
+        <label for="reason" class="form-label small mb-1">Type</label>
+        <select id="reason" name="reason" class="form-select form-select-sm">
+            <option value="">Tous</option>
+            @foreach (var reason in Enum.GetValues<StockMovementReason>())
+            {
+                <option value="@reason" selected="@(Model.Reason == reason)">@(new StockMovementRowViewModel { Reason = reason }.ReasonLabel)</option>
+            }
+        </select>
+    </div>
+    <div class="col-4 col-md-2"><button class="btn btn-outline-primary btn-sm w-100" type="submit">Filtrer</button></div>
+    @if (Model.VariantId is not null)
+    {
+        <div class="col-12 col-md-3"><a asp-action="History" class="btn btn-link btn-sm">Toutes les variantes</a></div>
+    }
+</form>
+
+@if (Model.Result.Items.Count == 0)
+{
+    <div class="alert alert-info">Aucun mouvement enregistré pour ces critères.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Produit / variante</th>
+                    <th scope="col" class="text-end">Variation</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Détail</th>
+                    <th scope="col">Par</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Result.Items)
+                {
+                    <tr>
+                        <td class="small text-nowrap">@OrderRules.Local(m.CreatedAt)</td>
+                        <td>
+                            <a asp-action="History" asp-route-variantId="@m.VariantId" class="fw-semibold text-decoration-none">@m.ProductName</a>
+                            <div class="small text-muted">@m.VariantName · <code>@m.Sku</code></div>
+                        </td>
+                        <td class="text-end text-nowrap fw-semibold @(m.Delta > 0 ? "text-success" : "text-danger")">@(m.Delta > 0 ? "+" : "")@m.Delta</td>
+                        <td>@m.ReasonLabel</td>
+                        <td class="small">
+                            @if (m.OrderId is int oid) { <a asp-controller="Orders" asp-action="Details" asp-route-id="@oid">@m.OrderNumber</a> }
+                            else { @m.Note }
+                        </td>
+                        <td class="small">@(m.Author ?? "Système")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="_Pager" model="pager" />
+}

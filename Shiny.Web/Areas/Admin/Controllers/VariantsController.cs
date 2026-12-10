@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Shiny.Web.Data;
 using Shiny.Web.Models.Entities;
+using System.Security.Claims;
 using Shiny.Web.Services;
+using Shiny.Web.Services.Stock;
 using Shiny.Web.ViewModels.Admin;
 
 namespace Shiny.Web.Areas.Admin.Controllers;
@@ -11,11 +13,13 @@ public class VariantsController : CatalogAdminControllerBase
 {
     private readonly ApplicationDbContext _db;
     private readonly IImageStorageService _images;
+    private readonly IStockMovementRecorder _movements;
 
-    public VariantsController(ApplicationDbContext db, IImageStorageService images)
+    public VariantsController(ApplicationDbContext db, IImageStorageService images, IStockMovementRecorder movements)
     {
         _db = db;
         _images = images;
+        _movements = movements;
     }
 
     public async Task<IActionResult> Create(int productId)
@@ -63,7 +67,7 @@ public class VariantsController : CatalogAdminControllerBase
                 imageUrl = await _images.SaveAsync(model.Image);
             }
 
-            _db.ProductVariants.Add(new ProductVariant
+            var created = new ProductVariant
             {
                 ProductId = product.Id,
                 VariantName = model.VariantName,
@@ -75,9 +79,17 @@ public class VariantsController : CatalogAdminControllerBase
                 LowStockThreshold = model.LowStockThreshold,
                 IsActive = model.IsActive,
                 ImageUrl = imageUrl
-            });
-
+            };
+            _db.ProductVariants.Add(created);
             await _db.SaveChangesAsync();
+
+            // Journal des stocks (partie 8, lot B) : le stock de départ, une fois l'identifiant connu.
+            if (created.StockQuantity > 0)
+            {
+                _movements.Record(created.Id, created.StockQuantity, StockMovementReason.InitialStock,
+                    userId: User.FindFirstValue(ClaimTypes.NameIdentifier), note: "Stock initial");
+                await _db.SaveChangesAsync();
+            }
         }
         catch (DbUpdateException)
         {
@@ -156,9 +168,12 @@ public class VariantsController : CatalogAdminControllerBase
         variant.ColorCode = model.ColorCode;
         variant.Sku = model.Sku;
         variant.VariantPrice = model.VariantPrice;
+        var stockBefore = variant.StockQuantity;
         variant.StockQuantity = model.StockQuantity;
         variant.LowStockThreshold = model.LowStockThreshold;
         variant.IsActive = model.IsActive;
+        _movements.Record(variant.Id, model.StockQuantity - stockBefore, StockMovementReason.ManualAdjustment,
+            userId: User.FindFirstValue(ClaimTypes.NameIdentifier), note: $"Stock {stockBefore} → {model.StockQuantity}");
 
         string? newUrl = null;
         string? oldUrl = null;

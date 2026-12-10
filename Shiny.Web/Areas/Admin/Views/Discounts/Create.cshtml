@@ -1,0 +1,14 @@
+@model Shiny.Web.ViewModels.Pricing.DiscountFormViewModel
+@{
+    ViewData["Title"] = "Nouvelle solde";
+}
+
+<h1 class="h3 mb-3">Nouvelle solde</h1>
+
+<form method="post" novalidate>
+    <div class="card shiny-card mb-3"><div class="card-body p-4"><partial name="_Form" model="Model" /></div></div>
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Annuler</a>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

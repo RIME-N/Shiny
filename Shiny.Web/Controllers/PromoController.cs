@@ -43,7 +43,7 @@ public class PromoController(
             return Notify(CartMessageType.Error, "Votre panier est vide : ajoutez des articles avant d'utiliser un code.");
         }
 
-        var result = await promo.ApplyAsync(userId, code, current.Subtotal, current.ProductDiscountTotal, ct);
+        var result = await promo.ApplyAsync(userId, code, current.Subtotal, current.ProductDiscountTotal, current.NonDiscountedSubtotal, ct);
         if (!result.IsValid)
         {
             cache.Set(key, failures + 1, Window);

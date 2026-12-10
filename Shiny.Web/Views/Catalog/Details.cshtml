@@ -4,6 +4,8 @@
     var selectable = Model.Variants.FirstOrDefault(v => v.Stock != ProductStockState.OutOfStock);
     var selected = Model.NeedsVariantChoice ? selectable : Model.Variants.FirstOrDefault();
     var shownPrice = selected?.Price ?? Model.MinPrice;
+    // Partie 5 : prix normal barré pendant une solde.
+    var shownOldPrice = selected is not null ? selected.RegularPrice : Model.OldPrice;
     var canBuy = selected is not null && selected.Stock != ProductStockState.OutOfStock;
 }
 
@@ -39,13 +41,25 @@
         <p class="text-muted small mb-1">@Model.CategoryName @if (Model.IsNew) { <span class="badge shiny-badge-new ms-1">Nouveau</span> }</p>
         <h1 class="h2">@Model.Name</h1>
     <div class="mb-2">@await Component.InvokeAsync("FavoriteButton", new { productId = Model.Id })</div>
+        @if (Model.AverageRating is double avgRating)
+        {
+            <p class="mb-2"><a class="text-decoration-none" href="#reviews"><partial name="_Stars" model="(avgRating, Model.ReviewCount)" /> <span class="text-muted small">@avgRating.ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("fr-FR")) · @Model.ReviewCount avis</span></a></p>
+        }
         @if (!string.IsNullOrWhiteSpace(Model.ShortDescription)) { <p class="lead fs-6">@Model.ShortDescription</p> }
 
         <p class="shiny-price-big mb-1">
-            @if (Model.OldPrice is decimal old) { <del class="text-muted fs-6 me-2">@Money.Format(old)</del> }
+            <del id="price-old" class="text-muted fs-6 me-2" hidden="@(shownOldPrice is null)">@(shownOldPrice is decimal old ? Money.Format(old) : "")</del>
             @if (selected is null && Model.PricesDiffer) { <span class="fs-6 text-muted">À partir de </span> }
             <strong id="price-value">@Money.Format(shownPrice)</strong>
+            @if (Model.DiscountPercent is int pct && pct > 0)
+            {
+                <span class="badge shiny-sale-badge ms-2 align-middle">-@pct %</span>
+            }
         </p>
+        @if (Model.SaleEndDate is DateOnly saleEnd)
+        {
+            <p class="small shiny-sale-note mb-1">Offre valable jusqu'au @saleEnd.ToString("dd/MM/yyyy").</p>
+        }
         <p id="stock-text" class="small fw-semibold @(selected is null || selected.Stock == ProductStockState.OutOfStock ? "text-danger" : selected.Stock == ProductStockState.Low ? "text-warning-emphasis" : "text-success")" role="status">
             @(selected is null ? "Rupture de stock" : selected.StockText)
         </p>
@@ -67,7 +81,7 @@
                         var out_ = v.Stock == ProductStockState.OutOfStock;
                         <div>
                             <input type="radio" class="btn-check" name="variant" id="variant-@v.Id" value="@v.Id"
-                                   data-price="@Money.Format(v.Price)" data-stock="@v.StockText" data-state="@v.Stock.ToString()"
+                                   data-price="@Money.Format(v.Price)" data-old-price="@(v.RegularPrice is decimal rp ? Money.Format(rp) : "")" data-stock="@v.StockText" data-state="@v.Stock.ToString()"
                                    data-max="@v.MaxQuantity" disabled="@out_" checked="@(selected?.Id == v.Id)" />
                             <label class="btn btn-outline-secondary shiny-variant @(out_ ? "is-out" : "")" for="variant-@v.Id">
                                 @if (!string.IsNullOrWhiteSpace(v.ColorCode)) { <span class="shiny-swatch me-1" style="background-color:@v.ColorCode"></span> }
@@ -102,6 +116,8 @@
         <p class="shiny-description">@Model.Description</p>
     </div>
 </div>
+
+@await Component.InvokeAsync("ProductReviews", new { productId = Model.Id })
 
 @if (Model.Related.Count > 0)
 {

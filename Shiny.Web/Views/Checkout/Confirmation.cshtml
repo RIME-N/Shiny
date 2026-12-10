@@ -1,0 +1,37 @@
+@model Shiny.Web.ViewModels.Orders.OrderConfirmationViewModel
+@{
+    ViewData["Title"] = "Commande confirmée";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shiny-card text-center">
+            <div class="card-body p-4 p-md-5">
+                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--shiny-rose)" stroke-width="1.6"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="12" r="10" /><path d="M8 12.5l2.7 2.7L16 9.5" />
+                </svg>
+                <h1 class="h3 mt-3">Merci, votre commande est enregistrée !</h1>
+                <p class="text-muted">Vous recevrez une notification à chaque étape de son traitement.</p>
+
+                <dl class="row text-start mt-4 mb-4">
+                    <dt class="col-sm-5">Numéro de commande</dt>
+                    <dd class="col-sm-7"><strong>@Model.OrderNumber</strong></dd>
+                    <dt class="col-sm-5">Date</dt>
+                    <dd class="col-sm-7">@Shiny.Web.Services.Orders.OrderRules.Local(Model.OrderDate)</dd>
+                    <dt class="col-sm-5">Montant total</dt>
+                    <dd class="col-sm-7"><strong class="shiny-cart-total">@Money.Format(Model.TotalAmount)</strong></dd>
+                    <dt class="col-sm-5">Paiement</dt>
+                    <dd class="col-sm-7">@Model.PaymentLabel</dd>
+                    <dt class="col-sm-5">Livraison à</dt>
+                    <dd class="col-sm-7">@Model.RecipientName<br /><span class="text-muted">@Model.AddressText</span></dd>
+                </dl>
+
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <a class="btn btn-primary" asp-area="" asp-controller="Orders" asp-action="Details" asp-route-orderNumber="@Model.OrderNumber">Suivre ma commande</a>
+                    <a class="btn btn-outline-secondary" asp-area="" asp-controller="Catalog" asp-action="Index">Continuer mes achats</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
