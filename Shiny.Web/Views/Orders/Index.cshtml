@@ -1,0 +1,52 @@
+@using Shiny.Web.Services.Orders
+@model Shiny.Web.ViewModels.Orders.OrderListViewModel
+@{
+    ViewData["Title"] = "Mes commandes";
+}
+
+<h1 class="h3 mb-3">Mes commandes</h1>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="card shiny-card text-center">
+        <div class="card-body p-5">
+            <p class="mb-3">Vous n'avez pas encore passé de commande.</p>
+            <a class="btn btn-primary" asp-controller="Catalog" asp-action="Index">Découvrir nos produits</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="table-responsive card shiny-card">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Commande</th>
+                    <th scope="col">Date</th>
+                    <th scope="col" class="text-end">Articles</th>
+                    <th scope="col" class="text-end">Total</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col"><span class="visually-hidden">Détails</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model.Items)
+                {
+                    <tr>
+                        <th scope="row" class="text-nowrap">@o.OrderNumber</th>
+                        <td class="text-nowrap">@OrderRules.Local(o.OrderDate)</td>
+                        <td class="text-end">@o.ItemCount</td>
+                        <td class="text-end text-nowrap">@Money.Format(o.TotalAmount)</td>
+                        <td><partial name="_StatusBadge" model="(o.StatusLabel, o.StatusClass)" /></td>
+                        <td class="text-end">
+                            <a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-orderNumber="@o.OrderNumber">Détails</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    Func<int, Dictionary<string, string?>> route = p => new Dictionary<string, string?> { ["page"] = p.ToString() };
+    <partial name="_SimplePager" model="(Model.Page, Model.TotalPages, route)" />
+}

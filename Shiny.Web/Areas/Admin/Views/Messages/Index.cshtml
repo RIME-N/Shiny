@@ -1,0 +1,71 @@
+@using Shiny.Web.Models.Entities
+@using Shiny.Web.Services.Orders
+@using Shiny.Web.ViewModels.Contact
+@model ContactListViewModel
+@{
+    ViewData["Title"] = "Messages";
+    var tabs = new (ContactStatus? Value, string Label, int Count)[]
+    {
+        (null, "Tous", Model.NewCount + Model.InProgressCount + Model.HandledCount),
+        (ContactStatus.New, "Nouveaux", Model.NewCount),
+        (ContactStatus.InProgress, "En cours", Model.InProgressCount),
+        (ContactStatus.Handled, "Traités", Model.HandledCount)
+    };
+}
+
+<h1 class="h3 mb-3">Messages de contact</h1>
+
+<div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Filtrer par statut">
+    @foreach (var (value, label, count) in tabs)
+    {
+        <a class="btn btn-sm @(Model.Status == value ? "btn-primary" : "btn-outline-primary")" asp-action="Index" asp-route-status="@value" asp-route-q="@Model.Query">@label (@count)</a>
+    }
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-3" asp-area="Admin" asp-controller="Messages" asp-action="Index">
+    <input type="hidden" name="status" value="@Model.Status" />
+    <div class="col-12 col-md-6">
+        <label for="q" class="form-label small mb-1">Rechercher</label>
+        <input id="q" name="q" value="@Model.Query" class="form-control form-control-sm" maxlength="60" placeholder="Nom, e-mail, sujet ou texte du message" />
+    </div>
+    <div class="col-12 col-md-2"><button class="btn btn-outline-primary btn-sm w-100" type="submit">Rechercher</button></div>
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="alert alert-light border">Aucun message ne correspond à ces critères.</div>
+}
+else
+{
+    <div class="table-responsive card shiny-card">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Expéditeur</th>
+                    <th scope="col">Sujet</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Items)
+                {
+                    <tr class="@(m.Status == ContactStatus.New ? "fw-semibold" : "")">
+                        <td class="small text-nowrap">@OrderRules.Local(m.CreatedAt)</td>
+                        <td>@m.Name @if (m.FromCustomer) { <span class="badge text-bg-light">Cliente</span> }<div class="small text-muted fw-normal">@m.Email</div></td>
+                        <td>@m.Subject</td>
+                        <td><partial name="_StatusBadge" model="(ContactLabels.Label(m.Status), ContactLabels.BadgeClass(m.Status))" /></td>
+                        <td class="text-end"><a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@m.Id">Ouvrir</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    Func<int, Dictionary<string, string?>> route = p => new Dictionary<string, string?>
+    {
+        ["q"] = Model.Query, ["status"] = Model.Status?.ToString(), ["page"] = p.ToString()
+    };
+    <partial name="_SimplePager" model="(Model.Page, Model.TotalPages, route)" />
+}

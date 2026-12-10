@@ -14,7 +14,12 @@ public class VariantViewModel
     public string? ColorName { get; set; }
     public string? ColorCode { get; set; }
     public string Sku { get; set; } = string.Empty;
+    /// <summary>Prix appliqué (soldé si une solde est en cours).</summary>
     public decimal Price { get; set; }
+
+    /// <summary>Partie 5 : prix normal barré, seulement pendant une solde.</summary>
+    public decimal? RegularPrice { get; set; }
+
     public string? ImageUrl { get; set; }
     public ProductStockState Stock { get; set; }
 
@@ -41,9 +46,14 @@ public class ProductDetailsViewModel
 
     public decimal BasePrice { get; set; }
 
-    // Prêts pour les soldes (partie 4).
+    // Soldes (partie 5) : null hors solde.
     public decimal? OldPrice { get; set; }
     public int? DiscountPercent { get; set; }
+    public DateOnly? SaleEndDate { get; set; }
+
+    // Avis (partie 7)
+    public double? AverageRating { get; set; }
+    public int ReviewCount { get; set; }
 
     public IReadOnlyList<string> Images { get; set; } = [];
     public IReadOnlyList<VariantViewModel> Variants { get; set; } = [];

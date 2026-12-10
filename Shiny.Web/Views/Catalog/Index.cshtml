@@ -1,22 +1,33 @@
 @model CatalogIndexViewModel
 @{
-    ViewData["Title"] = Model.CategoryName ?? "Boutique";
+    ViewData["Title"] = Model.IsSalesPage ? "Soldes" : Model.CategoryName ?? "Boutique";
+    var heading = Model.IsSalesPage
+        ? (Model.CategoryName is null ? "Produits soldés" : $"Soldes — {Model.CategoryName}")
+        : Model.CategoryName ?? "Tous nos produits";
 }
 
 <nav aria-label="Fil d'Ariane">
     <ol class="breadcrumb small">
         <li class="breadcrumb-item"><a asp-area="" asp-controller="Home" asp-action="Index">Accueil</a></li>
-        <li class="breadcrumb-item @(Model.CategoryName is null ? "active" : "")">
-            @if (Model.CategoryName is null) { <span>Boutique</span> }
-            else { <a asp-area="" asp-controller="Catalog" asp-action="Index">Boutique</a> }
-        </li>
-        @if (Model.CategoryName is not null) { <li class="breadcrumb-item active" aria-current="page">@Model.CategoryName</li> }
+        @if (Model.IsSalesPage)
+        {
+            <li class="breadcrumb-item"><a asp-area="" asp-controller="Catalog" asp-action="Index">Boutique</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Soldes</li>
+        }
+        else
+        {
+            <li class="breadcrumb-item @(Model.CategoryName is null ? "active" : "")">
+                @if (Model.CategoryName is null) { <span>Boutique</span> }
+                else { <a asp-area="" asp-controller="Catalog" asp-action="Index">Boutique</a> }
+            </li>
+            @if (Model.CategoryName is not null) { <li class="breadcrumb-item active" aria-current="page">@Model.CategoryName</li> }
+        }
     </ol>
 </nav>
 
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
     <div>
-        <h1 class="h2 mb-1">@(Model.CategoryName ?? "Tous nos produits")</h1>
+        <h1 class="h2 mb-1">@heading</h1>
         <p class="text-muted mb-0" role="status">
             @(Model.TotalCount == 0 ? "Aucun produit" : Model.TotalCount == 1 ? "1 produit" : $"{Model.TotalCount} produits")
             @if (!string.IsNullOrWhiteSpace(Model.Query)) { <text> pour « @Model.Query »</text> }
@@ -29,7 +40,7 @@
 <div class="row g-4">
     <aside class="col-lg-3">
         <form id="filters" class="collapse d-lg-block shiny-filters card card-body" method="get"
-              asp-area="" asp-controller="Catalog" asp-action="Index">
+              asp-area="" asp-controller="Catalog" asp-action="@Model.Action">
             <div class="mb-3">
                 <label for="f-q" class="form-label">Recherche</label>
                 <input id="f-q" name="q" type="search" class="form-control" maxlength="100" value="@Model.Query" placeholder="Nom, description…" />
@@ -55,10 +66,19 @@
                 <input id="f-stock" name="stock" type="checkbox" value="true" class="form-check-input" checked="@Model.InStockOnly" />
                 <label for="f-stock" class="form-check-label">En stock uniquement</label>
             </div>
+            @if (!Model.IsSalesPage)
+            {
+                @* Partie 5 : filtre « en promotion ». Sur la page Soldes, il est toujours appliqué. *@
+                <div class="form-check mb-3">
+                    <input id="f-promo" name="promo" type="checkbox" value="true" class="form-check-input" checked="@Model.OnSaleOnly" />
+                    <label for="f-promo" class="form-check-label">En promotion uniquement</label>
+                </div>
+            }
             <div class="mb-3">
                 <label for="f-sort" class="form-label">Trier par</label>
                 <select id="f-sort" name="sort" class="form-select" data-autosubmit>
                     <option value="newest" selected="@(Model.Sort == CatalogSort.Newest)">Nouveautés</option>
+                    <option value="popular" selected="@(Model.Sort == CatalogSort.Popular)">Popularité</option>
                     <option value="price-asc" selected="@(Model.Sort == CatalogSort.PriceAsc)">Prix croissant</option>
                     <option value="price-desc" selected="@(Model.Sort == CatalogSort.PriceDesc)">Prix décroissant</option>
                     <option value="name" selected="@(Model.Sort == CatalogSort.NameAsc)">Nom (A-Z)</option>
@@ -68,7 +88,7 @@
                 <button type="submit" class="btn btn-primary">Appliquer</button>
                 @if (Model.HasActiveFilters || Model.Sort != CatalogSort.Newest)
                 {
-                    <a class="btn btn-outline-secondary" asp-area="" asp-controller="Catalog" asp-action="Index">Réinitialiser</a>
+                    <a class="btn btn-outline-secondary" asp-area="" asp-controller="Catalog" asp-action="@Model.Action">Réinitialiser</a>
                 }
             </div>
         </form>
@@ -78,8 +98,16 @@
         @if (Model.Items.Count == 0)
         {
             <div class="shiny-empty text-center rounded-4 p-5">
-                <h2 class="h5">Aucun produit ne correspond à votre recherche</h2>
-                <p class="text-muted">Essayez d'autres mots, élargissez la fourchette de prix ou retirez un filtre.</p>
+                @if (Model.IsSalesPage && !Model.HasActiveFilters)
+                {
+                    <h2 class="h5">Aucune solde en ce moment</h2>
+                    <p class="text-muted">Revenez bientôt : nos prochaines offres arrivent.</p>
+                }
+                else
+                {
+                    <h2 class="h5">Aucun produit ne correspond à votre recherche</h2>
+                    <p class="text-muted">Essayez d'autres mots, élargissez la fourchette de prix ou retirez un filtre.</p>
+                }
                 <a class="btn btn-primary" asp-area="" asp-controller="Catalog" asp-action="Index">Voir tous les produits</a>
             </div>
         }

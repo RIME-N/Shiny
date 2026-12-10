@@ -1,0 +1,78 @@
+@using Shiny.Web.Services.Orders
+@model Shiny.Web.ViewModels.Reviews.AdminReviewListViewModel
+@{
+    ViewData["Title"] = "Avis";
+}
+
+<h1 class="h3 mb-3">Avis <span class="text-muted fs-6">(@Model.TotalCount)</span></h1>
+
+<form method="get" class="row g-2 align-items-end mb-3" asp-area="Admin" asp-controller="Reviews" asp-action="Index">
+    <div class="col-12 col-md-5">
+        <label for="q" class="form-label small mb-1">Rechercher</label>
+        <input id="q" name="q" value="@Model.Query" class="form-control form-control-sm" maxlength="60" placeholder="Produit, client ou texte de l'avis" />
+    </div>
+    <div class="col-6 col-md-2">
+        <label for="rating" class="form-label small mb-1">Note</label>
+        <select id="rating" name="rating" class="form-select form-select-sm">
+            <option value="">Toutes</option>
+            @for (var i = 5; i >= 1; i--) { <option value="@i" selected="@(Model.Rating == i)">@i étoile@(i > 1 ? "s" : "")</option> }
+        </select>
+    </div>
+    <div class="col-6 col-md-3">
+        <label for="state" class="form-label small mb-1">État</label>
+        <select id="state" name="state" class="form-select form-select-sm">
+            <option value="">Tous</option>
+            <option value="visible" selected="@(Model.State == "visible")">Visibles</option>
+            <option value="hidden" selected="@(Model.State == "hidden")">Masqués</option>
+        </select>
+    </div>
+    <div class="col-12 col-md-2"><button class="btn btn-outline-primary btn-sm w-100" type="submit">Filtrer</button></div>
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="alert alert-light border">Aucun avis ne correspond à cette recherche.</div>
+}
+else
+{
+    <div class="table-responsive card shiny-card">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Produit</th>
+                    <th scope="col">Client</th>
+                    <th scope="col">Note</th>
+                    <th scope="col">Commentaire</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">État</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Items)
+                {
+                    <tr>
+                        <td><a class="text-decoration-none fw-semibold" asp-area="Admin" asp-controller="Products" asp-action="Details" asp-route-id="@r.ProductId">@r.ProductName</a></td>
+                        <td>@r.Author<div class="small text-muted">@r.Email</div></td>
+                        <td class="text-nowrap"><partial name="_Stars" model="((double)r.Rating, 1)" /></td>
+                        <td style="max-width:22rem; white-space:pre-line">@r.Comment</td>
+                        <td class="small text-nowrap">@OrderRules.Local(r.CreatedAt)</td>
+                        <td><span class="shiny-badge @(r.IsVisible ? "shiny-badge-active" : "shiny-badge-inactive")">@(r.IsVisible ? "Visible" : "Masqué")</span></td>
+                        <td class="text-end">
+                            <form method="post" asp-action="SetVisible" asp-route-id="@r.Id">
+                                <input type="hidden" name="visible" value="@((!r.IsVisible).ToString().ToLowerInvariant())" />
+                                <button type="submit" class="btn btn-outline-primary btn-sm">@(r.IsVisible ? "Masquer" : "Rétablir")</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    Func<int, Dictionary<string, string?>> route = p => new Dictionary<string, string?>
+    {
+        ["q"] = Model.Query, ["rating"] = Model.Rating?.ToString(), ["state"] = Model.State, ["page"] = p.ToString()
+    };
+    <partial name="_SimplePager" model="(Model.Page, Model.TotalPages, route)" />
+}

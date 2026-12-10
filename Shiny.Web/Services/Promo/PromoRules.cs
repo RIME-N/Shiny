@@ -67,8 +67,14 @@ public static class PromoRules
     /// <param name="subtotal">Montant des articles achetables, avant réductions.</param>
     /// <param name="productDiscount">Réductions de soldes déjà appliquées aux produits (0 tant que la partie 5 n'existe pas).</param>
     /// <param name="userUsageCount">Nombre de fois que ce client a déjà utilisé le code.</param>
+    /// <param name="nonDiscountedAmount">
+    /// Partie 5 : montant des articles SANS solde. Règle de l'équipe : pas de cumul sur un même article.
+    /// Un code non cumulable ne réduit donc que ces articles-là ; s'il n'y en a aucun, il est refusé.
+    /// Null : toutes les lignes comptent (ancien comportement).
+    /// </param>
     public static PromoEvaluation Evaluate(
-        PromoCode? code, DateOnly today, decimal subtotal, decimal productDiscount, int userUsageCount)
+        PromoCode? code, DateOnly today, decimal subtotal, decimal productDiscount, int userUsageCount,
+        decimal? nonDiscountedAmount = null)
     {
         if (code is null)
         {
@@ -99,6 +105,10 @@ public static class PromoRules
 
         var baseAmount = Math.Max(0m, subtotal - productDiscount);
 
+        // Code non cumulable : seuls les articles non soldés peuvent être réduits.
+        var combinable = code.CanCombineWithProductDiscounts;
+        var discountBase = combinable || nonDiscountedAmount is null ? baseAmount : Math.Max(0m, nonDiscountedAmount.Value);
+
         if (code.MinimumOrderAmount is decimal minimum && baseAmount < minimum)
         {
             return PromoEvaluation.Refused(PromoRefusal.BelowMinimum,
@@ -116,13 +126,13 @@ public static class PromoRules
                 perUser == 1 ? "Vous avez déjà utilisé ce code." : $"Vous avez déjà utilisé ce code {userUsageCount} fois (maximum {perUser}).");
         }
 
-        if (productDiscount > 0m && !code.CanCombineWithProductDiscounts)
+        if (productDiscount > 0m && !combinable && discountBase <= 0m)
         {
             return PromoEvaluation.Refused(PromoRefusal.CannotCombine,
                 "Ce code n'est pas cumulable avec les produits soldés de votre panier.");
         }
 
-        var discount = ComputeDiscount(code.DiscountType, code.DiscountValue, baseAmount);
+        var discount = ComputeDiscount(code.DiscountType, code.DiscountValue, discountBase);
         return PromoEvaluation.Valid(discount, $"Code {code.Code} appliqué : -{Money.Format(discount)}.");
     }
 

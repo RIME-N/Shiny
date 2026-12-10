@@ -1,0 +1,12 @@
+@model int
+<li class="nav-item">
+    <a class="nav-link shiny-fav-link" asp-area="" asp-controller="Notifications" asp-action="Index"
+       aria-label="Notifications@(Model > 0 ? $" ({Model} non lues)" : "")">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9z" /><path d="M10 19a2 2 0 0 0 4 0" /></svg>
+        <span class="d-lg-none">Notifications</span>
+        @if (Model > 0)
+        {
+            <span class="badge rounded-pill shiny-cart-count">@(Model > 99 ? "99+" : Model.ToString())</span>
+        }
+    </a>
+</li>

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using Shiny.Web.Data;
 using Shiny.Web.Models;
 using Shiny.Web.Models.Entities;
+using Shiny.Web.Services.Pricing;
 using Shiny.Web.ViewModels.Carts;
 
 namespace Shiny.Web.Services.Carts;
@@ -14,6 +15,7 @@ namespace Shiny.Web.Services.Carts;
 public class CartService(
     ApplicationDbContext db,
     IOptions<ShopOptions> shopOptions,
+    IPriceService prices,
     TimeProvider timeProvider,
     ILogger<CartService> logger) : ICartService
 {
@@ -48,10 +50,15 @@ public class CartService(
             })
             .ToListAsync(ct);
 
+        // Partie 5 : soldes en cours, revérifiées à chaque affichage (une solde expirée ne s'applique plus).
+        var discounts = await prices.GetActiveDiscountsAsync(rows.Select(r => r.ProductId), ct);
+
         var lines = rows.Select(r =>
         {
             var max = CartRules.MaxQuantity(r.Stock);
             var purchasable = r.VariantActive && r.ProductActive && r.CategoryActive && max > 0;
+            var regularPrice = CartRules.UnitPrice(r.VariantPrice, r.BasePrice);
+            var discount = discounts.GetValueOrDefault(r.ProductId);
 
             return new CartLineViewModel
             {
@@ -64,7 +71,8 @@ public class CartService(
                 ColorCode = r.ColorCode,
                 ImageUrl = ProductImageUrl.Resolve(
                     string.IsNullOrWhiteSpace(r.VariantImage) ? r.MainImage : r.VariantImage, r.CategoryId),
-                UnitPrice = CartRules.UnitPrice(r.VariantPrice, r.BasePrice),
+                RegularUnitPrice = regularPrice,
+                UnitPrice = discount?.Apply(regularPrice) ?? regularPrice,
                 Quantity = r.Quantity,
                 MaxQuantity = max,
                 State = !purchasable ? CartLineState.Unavailable
@@ -73,9 +81,10 @@ public class CartService(
             };
         }).ToList();
 
-        var subtotal = lines.Sum(l => l.LineTotal);
-        var productDiscount = 0m;   // partie 5 : soldes
-        var promoDiscount = 0m;     // partie 5 : code promo
+        // Sous-total au prix normal, puis les soldes à part (cahier des charges, § 5.3).
+        var subtotal = lines.Sum(l => l.RegularLineTotal);
+        var productDiscount = lines.Sum(l => l.DiscountTotal);
+        var promoDiscount = 0m;     // code promo : ajouté par PromoCartService
         var hasPurchasable = lines.Any(l => l.State != CartLineState.Unavailable);
         var delivery = hasPurchasable ? Math.Max(0m, shopOptions.Value.DeliveryFee) : 0m;
 

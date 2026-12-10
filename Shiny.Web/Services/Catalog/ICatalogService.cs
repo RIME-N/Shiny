@@ -12,6 +12,12 @@ public interface ICatalogService
 
     Task<IReadOnlyList<Product>> GetLatestAsync(int count, CancellationToken ct = default);
 
+    /// <summary>Partie 5 : produits en solde aujourd'hui et en stock (accueil).</summary>
+    Task<IReadOnlyList<Product>> GetOnSaleAsync(int count, CancellationToken ct = default);
+
+    /// <summary>Partie 7 (lot B) : les plus vendus (commandes livrées), en stock. Vide s'il n'y a aucune vente.</summary>
+    Task<IReadOnlyList<Product>> GetBestSellersAsync(int count, CancellationToken ct = default);
+
     Task<IReadOnlyList<Product>> GetRelatedAsync(int productId, int categoryId, int count, CancellationToken ct = default);
 
     Task<IReadOnlyList<CategorySummary>> GetCategorySummariesAsync(CancellationToken ct = default);

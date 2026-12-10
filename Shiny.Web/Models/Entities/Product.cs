@@ -33,4 +33,7 @@ public class Product
 
     public ICollection<ProductImage> Images { get; set; } = new List<ProductImage>();
     public ICollection<ProductVariant> Variants { get; set; } = new List<ProductVariant>();
+
+    // Partie 5, lot A : soldes (historique complet ; la solde en cours est choisie par le PriceService).
+    public ICollection<ProductDiscount> Discounts { get; set; } = new List<ProductDiscount>();
 }

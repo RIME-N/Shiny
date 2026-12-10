@@ -22,7 +22,7 @@
                     @if (!string.IsNullOrWhiteSpace(Model.Description)) { <span class="small text-muted ms-1">@Model.Description</span> }
                 </div>
                 <form asp-area="" asp-controller="Promo" asp-action="Remove" method="post">
-                    <button type="submit" class="btn btn-sm btn-link text-danger p-0" aria-label="Retirer le code @Model.Code">Retirer</button>
+                    <button type="submit" class="btn-shiny-remove btn-shiny-remove-sm" aria-label="Retirer le code @Model.Code"><partial name="_RemoveIcon" />Retirer</button>
                 </form>
             </div>
             <p class="small mb-0 mt-1 @(ok ? "text-success" : "text-danger fw-semibold")">

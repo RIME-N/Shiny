@@ -10,12 +10,16 @@ public class ProductCardViewModel
     public string CategoryName { get; set; } = string.Empty;
     public string ImageUrl { get; set; } = string.Empty;
 
-    /// <summary>Prix à afficher.</summary>
+    /// <summary>Prix à afficher (soldé pendant une solde).</summary>
     public decimal Price { get; set; }
 
-    // Prêts pour les soldes (partie 4) : tant qu'ils sont null, aucun prix barré n'est affiché.
+    // Soldes (partie 5) : null hors solde, sinon prix normal barré et pourcentage.
     public decimal? OldPrice { get; set; }
     public int? DiscountPercent { get; set; }
+
+    // Avis (partie 7) : null s'il n'y a aucun avis visible.
+    public double? AverageRating { get; set; }
+    public int ReviewCount { get; set; }
 
     public bool InStock { get; set; }
     public bool IsNew { get; set; }

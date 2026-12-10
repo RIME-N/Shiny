@@ -24,7 +24,12 @@ public class CartLineViewModel
     public string? ColorCode { get; set; }
     public string ImageUrl { get; set; } = string.Empty;
 
+    /// <summary>Prix unitaire normal (sans solde).</summary>
+    public decimal RegularUnitPrice { get; set; }
+
+    /// <summary>Prix unitaire appliqué : prix soldé pendant une solde (partie 5), sinon prix normal.</summary>
     public decimal UnitPrice { get; set; }
+
     public int Quantity { get; set; }
 
     /// <summary>Quantité maximale proposée (stock disponible, plafonné à 10).</summary>
@@ -32,8 +37,16 @@ public class CartLineViewModel
 
     public CartLineState State { get; set; }
 
-    /// <summary>Une ligne indisponible ne compte pas dans le total.</summary>
+    public bool HasDiscount => UnitPrice < RegularUnitPrice;
+
+    /// <summary>Total de la ligne au prix appliqué. Une ligne indisponible ne compte pas dans le total.</summary>
     public decimal LineTotal => State == CartLineState.Unavailable ? 0m : UnitPrice * Quantity;
+
+    /// <summary>Total de la ligne au prix normal (sert au sous-total).</summary>
+    public decimal RegularLineTotal => State == CartLineState.Unavailable ? 0m : RegularUnitPrice * Quantity;
+
+    /// <summary>Économie due à la solde sur cette ligne.</summary>
+    public decimal DiscountTotal => RegularLineTotal - LineTotal;
 
     public string? StateText => State switch
     {
@@ -55,11 +68,17 @@ public class CartViewModel
 
     public decimal Subtotal { get; set; }
 
-    /// <summary>Soldes sur les produits (partie 5). 0 pour l'instant.</summary>
+    /// <summary>Soldes sur les produits (partie 5).</summary>
     public decimal ProductDiscountTotal { get; set; }
 
-    /// <summary>Réduction du code promo (partie 5). 0 pour l'instant.</summary>
+    /// <summary>Réduction du code promo (partie 4, lot B ; règles de cumul : partie 5, lot B).</summary>
     public decimal PromoDiscountTotal { get; set; }
+
+    /// <summary>
+    /// Montant des articles achetables SANS solde : base d'un code promo non cumulable
+    /// (« pas de cumul sur un même article », décision de l'équipe).
+    /// </summary>
+    public decimal NonDiscountedSubtotal => Lines.Where(l => !l.HasDiscount).Sum(l => l.LineTotal);
 
     /// <summary>Frais de livraison fixes (Shop:DeliveryFee) ; 0 si aucun article achetable.</summary>
     public decimal DeliveryFee { get; set; }

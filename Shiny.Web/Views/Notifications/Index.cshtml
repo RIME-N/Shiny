@@ -1,0 +1,43 @@
+@using Shiny.Web.Services.Orders
+@model Shiny.Web.ViewModels.Orders.NotificationListViewModel
+@{
+    ViewData["Title"] = "Notifications";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Notifications @if (Model.UnreadCount > 0) { <span class="text-muted fs-6">(@Model.UnreadCount non lues)</span> }</h1>
+    @if (Model.UnreadCount > 0)
+    {
+        <form method="post" asp-action="MarkAllRead">
+            <button type="submit" class="btn btn-outline-primary btn-sm">Tout marquer comme lu</button>
+        </form>
+    }
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="alert alert-light border">Aucune notification pour le moment.</div>
+}
+else
+{
+    <div class="d-grid gap-2">
+        @foreach (var n in Model.Items)
+        {
+            <div class="card shiny-card @(n.IsRead ? "" : "shiny-notif-unread")">
+                <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <div class="fw-semibold">@n.Title @if (!n.IsRead) { <span class="visually-hidden">(non lue)</span> }</div>
+                        <div>@n.Message</div>
+                        <div class="small text-muted">@OrderRules.Local(n.CreatedAt)</div>
+                    </div>
+                    <form method="post" asp-action="Open" asp-route-id="@n.Id">
+                        <button type="submit" class="btn btn-outline-primary btn-sm">@(n.OrderNumber is null ? "Marquer comme lue" : "Voir la commande")</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+
+    Func<int, Dictionary<string, string?>> route = p => new Dictionary<string, string?> { ["page"] = p.ToString() };
+    <partial name="_SimplePager" model="(Model.Page, Model.TotalPages, route)" />
+}

@@ -3,11 +3,13 @@ using Shiny.Web.Data;
 using Shiny.Web.Models;
 using Shiny.Web.Models.Entities;
 using Shiny.Web.Services.Carts;
+using Shiny.Web.Services.Pricing;
 using Shiny.Web.ViewModels.Favorites;
 
 namespace Shiny.Web.Services.Favorites;
 
-public class FavoriteService(ApplicationDbContext db, ICartService cart, ILogger<FavoriteService> logger) : IFavoriteService
+public class FavoriteService(
+    ApplicationDbContext db, ICartService cart, IPriceService prices, ILogger<FavoriteService> logger) : IFavoriteService
 {
     public async Task<FavoriteToggleResult> ToggleAsync(string userId, int productId, CancellationToken ct = default)
     {
@@ -47,6 +49,8 @@ public class FavoriteService(ApplicationDbContext db, ICartService cart, ILogger
             $"« {name} » a été ajouté à vos favoris.");
     }
 
+    private static decimal Discounted(decimal price, ActiveDiscount? discount) => discount?.Apply(price) ?? price;
+
     public async Task<FavoritesViewModel> GetAsync(string userId, CancellationToken ct = default)
     {
         var rows = await db.Set<Favorite>()
@@ -73,14 +77,18 @@ public class FavoriteService(ApplicationDbContext db, ICartService cart, ILogger
             })
             .ToListAsync(ct);
 
+        // Partie 5 : prix soldés du jour.
+        var discounts = await prices.GetActiveDiscountsAsync(rows.Select(r => r.ProductId), ct);
+
         var items = rows.Select(r =>
         {
+            var discount = discounts.GetValueOrDefault(r.ProductId);
             var variants = r.Variants.Select(v => new FavoriteVariantOption
             {
                 Id = v.Id,
                 Name = v.VariantName,
                 ColorCode = v.ColorCode,
-                UnitPrice = CartRules.UnitPrice(v.VariantPrice, r.BasePrice),
+                UnitPrice = Discounted(CartRules.UnitPrice(v.VariantPrice, r.BasePrice), discount),
                 MaxQuantity = CartRules.MaxQuantity(v.StockQuantity)
             }).ToList();
 
@@ -90,7 +98,7 @@ public class FavoriteService(ApplicationDbContext db, ICartService cart, ILogger
 
             var priced = variants.Where(v => v.InStock).ToList();
             if (priced.Count == 0) priced = variants;
-            var prices = priced.Select(v => v.UnitPrice).ToList();
+            var unitPrices = priced.Select(v => v.UnitPrice).ToList();
 
             return new FavoriteItemViewModel
             {
@@ -98,8 +106,8 @@ public class FavoriteService(ApplicationDbContext db, ICartService cart, ILogger
                 Name = r.Name,
                 CategoryName = r.CategoryName,
                 ImageUrl = ProductImageUrl.Resolve(r.MainImageUrl, r.CategoryId),
-                Price = prices.Count > 0 ? prices.Min() : CartRules.UnitPrice(null, r.BasePrice),
-                PricesDiffer = prices.Distinct().Count() > 1,
+                Price = unitPrices.Count > 0 ? unitPrices.Min() : Discounted(CartRules.UnitPrice(null, r.BasePrice), discount),
+                PricesDiffer = unitPrices.Distinct().Count() > 1,
                 Availability = availability,
                 Variants = variants,
                 AddedAt = r.CreatedAt

@@ -51,16 +51,33 @@
                            asp-area="Admin" asp-controller="Categories" asp-action="Index">Catégories</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link @(currentController == "Discounts" ? "active" : "")"
+                           asp-area="Admin" asp-controller="Discounts" asp-action="Index">Soldes</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link @(currentController == "PromoCodes" ? "active" : "")"
                            asp-area="Admin" asp-controller="PromoCodes" asp-action="Index">Codes promo</a>
                     </li>
-                    <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Commandes <small>(Partie 6)</small></span></li>
-                    <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Clients <small>(Partie 8)</small></span></li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Orders" ? "active" : "")"
+                           asp-area="Admin" asp-controller="Orders" asp-action="Index">Commandes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Reviews" ? "active" : "")"
+                           asp-area="Admin" asp-controller="Reviews" asp-action="Index">Avis</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Customers" ? "active" : "")"
+                           asp-area="Admin" asp-controller="Customers" asp-action="Index">Clients</a>
+                    </li>
                     <li class="nav-item">
                         <a class="nav-link @(currentController == "Stock" ? "active" : "")"
-                           asp-area="Admin" asp-controller="Stock" asp-action="Index">Stocks</a>
+                           asp-area="Admin" asp-controller="Stock" asp-action="Index">Stocks @await Component.InvokeAsync("StockAlertBadge")</a>
                     </li>
-                    <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Messages <small>(Partie 9)</small></span></li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Messages" ? "active" : "")"
+                           asp-area="Admin" asp-controller="Messages" asp-action="Index">Messages @await Component.InvokeAsync("NewMessagesBadge")</a>
+                    </li>
                 </ul>
             </nav>
 

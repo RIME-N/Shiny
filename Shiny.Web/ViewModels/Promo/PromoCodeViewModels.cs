@@ -108,6 +108,9 @@ public class PromoCodeFormViewModel : IValidatableObject
         UsageCount = p.UsageCount
     };
 
+    /// <summary>Même lecture que <see cref="TryParseAmount"/> (point ou virgule), utilisable par les autres formulaires.</summary>
+    public static bool TryAmount(string? text, out decimal value) => TryParseAmount(text, out value);
+
     public static bool TryParseAmount(string? text, out decimal value)
     {
         value = 0m;

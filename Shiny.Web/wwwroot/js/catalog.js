@@ -30,11 +30,17 @@
 
     // Variantes : prix, stock et quantité maximale suivent l'option choisie.
     var priceEl = document.getElementById('price-value');
+    var oldPriceEl = document.getElementById('price-old');   // partie 5 : prix normal barré
     var stockEl = document.getElementById('stock-text');
     var qty = document.getElementById('qty');
     document.querySelectorAll('input[name="variant"]').forEach(function (radio) {
         radio.addEventListener('change', function () {
             if (priceEl) { priceEl.textContent = radio.getAttribute('data-price'); }
+            if (oldPriceEl) {
+                var old = radio.getAttribute('data-old-price') || '';
+                oldPriceEl.textContent = old;
+                oldPriceEl.hidden = old === '';
+            }
             if (stockEl) {
                 stockEl.textContent = radio.getAttribute('data-stock');
                 var state = radio.getAttribute('data-state');

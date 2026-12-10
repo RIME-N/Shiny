@@ -1,0 +1,119 @@
+@using Shiny.Web.Models.Entities
+@using Shiny.Web.ViewModels.Orders
+@model CheckoutPageViewModel
+@{
+    ViewData["Title"] = "Valider ma commande";
+    var cart = Model.Cart;
+    var amounts = new AmountsViewModel(cart.Subtotal, cart.ProductDiscountTotal, cart.PromoDiscountTotal, null, cart.DeliveryFee, cart.Total);
+}
+
+<h1 class="h3 mb-4">Valider ma commande</h1>
+
+<form asp-area="" asp-controller="Checkout" asp-action="Index" method="post" novalidate>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <section class="card shiny-card mb-4" aria-labelledby="delivery-title">
+                <div class="card-body p-4">
+                    <h2 id="delivery-title" class="h5 mb-1">Adresse de livraison</h2>
+                    <p class="small text-muted mb-3">Préremplie avec votre profil. Vous pouvez saisir une autre adresse pour cette commande : votre profil ne sera pas modifié.</p>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Form.RecipientFirstName" class="form-label"></label>
+                            <input asp-for="Form.RecipientFirstName" class="form-control" maxlength="100" autocomplete="given-name" />
+                            <span asp-validation-for="Form.RecipientFirstName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Form.RecipientLastName" class="form-label"></label>
+                            <input asp-for="Form.RecipientLastName" class="form-control" maxlength="100" autocomplete="family-name" />
+                            <span asp-validation-for="Form.RecipientLastName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Form.PhoneNumber" class="form-label"></label>
+                            <input asp-for="Form.PhoneNumber" class="form-control" type="tel" maxlength="30" autocomplete="tel" />
+                            <span asp-validation-for="Form.PhoneNumber" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Form.AddressLine" class="form-label"></label>
+                            <input asp-for="Form.AddressLine" class="form-control" maxlength="250" autocomplete="street-address" />
+                            <span asp-validation-for="Form.AddressLine" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Form.City" class="form-label"></label>
+                            <input asp-for="Form.City" class="form-control" maxlength="100" autocomplete="address-level2" />
+                            <span asp-validation-for="Form.City" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Form.Region" class="form-label"></label>
+                            <select asp-for="Form.Region" class="form-select">
+                                <option value="">— Choisir —</option>
+                                @foreach (var g in Shiny.Web.Models.Governorates.All)
+                                {
+                                    <option value="@g" selected="@(g == Model.Form.Region)">@g</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Form.Region" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Form.AdditionalInformation" class="form-label">Informations complémentaires (facultatif)</label>
+                            <textarea asp-for="Form.AdditionalInformation" class="form-control" rows="2" maxlength="300"
+                                      placeholder="Repère, étage, instruction pour le livreur…"></textarea>
+                            <span asp-validation-for="Form.AdditionalInformation" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card shiny-card" aria-labelledby="payment-title">
+                <div class="card-body p-4">
+                    <h2 id="payment-title" class="h5 mb-3">Mode de paiement</h2>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="Form.PaymentMethod" id="pay-cod"
+                               value="@((int)PaymentMethod.CashOnDelivery)" checked />
+                        <label class="form-check-label fw-semibold" for="pay-cod">Paiement à la livraison</label>
+                        <div class="small text-muted">Vous payez en main propre à la réception de votre commande.</div>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="Form.PaymentMethod" id="pay-card" disabled />
+                        <label class="form-check-label text-muted" for="pay-card">Carte bancaire <span class="small">(bientôt disponible)</span></label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="Form.PaymentMethod" id="pay-cheque" disabled />
+                        <label class="form-check-label text-muted" for="pay-cheque">Chèque <span class="small">(bientôt disponible)</span></label>
+                    </div>
+                    <span asp-validation-for="Form.PaymentMethod" class="text-danger small"></span>
+                </div>
+            </section>
+        </div>
+
+        <aside class="col-lg-5" aria-labelledby="recap-title">
+            <div class="card shiny-cart-summary">
+                <div class="card-body">
+                    <h2 id="recap-title" class="h5 mb-3">Votre commande</h2>
+                    <ul class="list-unstyled mb-3">
+                        @foreach (var line in cart.Lines)
+                        {
+                            <li class="d-flex gap-2 mb-2">
+                                <img class="shiny-cart-thumb" src="@line.ImageUrl" alt="" width="48" height="48" loading="lazy" style="width:48px;height:48px" />
+                                <div class="flex-grow-1 small">
+                                    <div class="fw-semibold">@line.ProductName</div>
+                                    <div class="text-muted">@line.VariantName · @line.Quantity × @Money.Format(line.UnitPrice)</div>
+                                </div>
+                                <div class="small fw-semibold text-nowrap">@Money.Format(line.LineTotal)</div>
+                            </li>
+                        }
+                    </ul>
+                    <partial name="_Amounts" model="amounts" />
+                    <p class="small text-muted">Paiement à la livraison · livraison en Tunisie.</p>
+
+                    <button type="submit" class="btn btn-primary w-100">Confirmer la commande</button>
+                    <a class="btn btn-link w-100 mt-1" asp-area="" asp-controller="Cart" asp-action="Index">← Modifier mon panier</a>
+                </div>
+            </div>
+        </aside>
+    </div>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

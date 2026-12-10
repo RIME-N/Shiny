@@ -1,0 +1,25 @@
+@* Barres horizontales : la valeur est toujours écrite en toutes lettres (le graphique n'est qu'un complément). *@
+@model IReadOnlyList<Shiny.Web.ViewModels.Dashboard.LabelValue>
+@{
+    var max = Model.Count == 0 ? 0m : Model.Max(m => m.Value);
+}
+@if (Model.Count == 0 || max == 0)
+{
+    <p class="text-muted small mb-0">Aucune donnée sur cette période.</p>
+}
+else
+{
+    <ul class="list-unstyled mb-0 shiny-barlist">
+        @foreach (var item in Model)
+        {
+            var pct = max == 0 ? 0 : (int)Math.Round(item.Value / max * 100);
+            <li class="mb-2">
+                <div class="d-flex justify-content-between small">
+                    <span>@item.Label</span>
+                    <span class="text-muted">@(item.Detail ?? item.Value.ToString("0"))</span>
+                </div>
+                <div class="shiny-bar-track" aria-hidden="true"><div class="shiny-bar-fill" style="width:@(pct)%"></div></div>
+            </li>
+        }
+    </ul>
+}

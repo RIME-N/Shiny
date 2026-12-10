@@ -1,0 +1,35 @@
+@* Histogramme SVG sans bibliothèque. Un tableau masqué donne les mêmes valeurs aux lecteurs d'écran. *@
+@model (IReadOnlyList<Shiny.Web.ViewModels.Dashboard.LabelValue> Points, string Title)
+@{
+    var points = Model.Points;
+    var max = points.Count == 0 ? 0m : points.Max(p => p.Value);
+    const int width = 640, height = 180, padding = 8;
+    var slot = points.Count == 0 ? 0 : (double)(width - 2 * padding) / points.Count;
+    var barWidth = Math.Max(2, slot * 0.7);
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+}
+@if (points.Count == 0 || max == 0)
+{
+    <p class="text-muted small mb-0">Aucune vente livrée sur cette période.</p>
+}
+else
+{
+    <svg viewBox="0 0 @width @(height + 18)" class="w-100 shiny-chart" role="img" aria-label="@Model.Title" preserveAspectRatio="none">
+        <line x1="0" y1="@height" x2="@width" y2="@height" stroke="#dccfc4" />
+        @for (var i = 0; i < points.Count; i++)
+        {
+            var h = (double)(points[i].Value / max) * (height - 12);
+            var x = padding + i * slot + (slot - barWidth) / 2;
+            <rect x="@x.ToString("0.##", inv)" y="@((height - h).ToString("0.##", inv))" width="@barWidth.ToString("0.##", inv)" height="@h.ToString("0.##", inv)" rx="2" fill="var(--shiny-rose)">
+                <title>@points[i].Label : @Shiny.Web.Models.Money.Format(points[i].Value)</title>
+            </rect>
+        }
+        <text x="@padding" y="@(height + 14)" font-size="11" fill="currentColor">@points[0].Label</text>
+        <text x="@(width - padding)" y="@(height + 14)" font-size="11" text-anchor="end" fill="currentColor">@points[^1].Label</text>
+    </svg>
+    <table class="visually-hidden">
+        <caption>@Model.Title</caption>
+        <thead><tr><th scope="col">Période</th><th scope="col">Montant</th></tr></thead>
+        <tbody>@foreach (var p in points) { <tr><td>@p.Label</td><td>@Shiny.Web.Models.Money.Format(p.Value)</td></tr> }</tbody>
+    </table>
+}

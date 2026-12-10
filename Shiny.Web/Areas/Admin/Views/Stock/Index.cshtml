@@ -12,7 +12,10 @@
 
 <partial name="_CatalogNav" />
 
-<h1 class="h3 mb-3">Stocks par variante</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Stocks par variante</h1>
+    <a asp-action="History" class="btn btn-outline-primary btn-sm">Historique des mouvements</a>
+</div>
 
 <div class="d-flex flex-wrap gap-2 mb-3">
     <a asp-action="Index" asp-route-search="@Model.Search"
@@ -108,6 +111,7 @@ else
                             <input type="hidden" name="Search" form="@formId" value="@Model.Search" />
                             <input type="hidden" name="Page" form="@formId" value="@Model.Result.Page" />
                             <button type="submit" form="@formId" class="btn btn-sm btn-primary">Enregistrer</button>
+                            <a asp-action="History" asp-route-variantId="@row.VariantId" class="btn btn-sm btn-outline-secondary" aria-label="Historique de @row.ProductName @row.VariantName">Historique</a>
                         </td>
                     </tr>
                 }

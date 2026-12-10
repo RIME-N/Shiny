@@ -15,11 +15,13 @@ public class ProductsController : CatalogAdminControllerBase
 
     private readonly ApplicationDbContext _db;
     private readonly IImageStorageService _images;
+    private readonly Shiny.Web.Services.Stock.IStockMovementRecorder _movements;
 
-    public ProductsController(ApplicationDbContext db, IImageStorageService images)
+    public ProductsController(ApplicationDbContext db, IImageStorageService images, Shiny.Web.Services.Stock.IStockMovementRecorder movements)
     {
         _db = db;
         _images = images;
+        _movements = movements;
     }
 
     // ------------------------------------------------------------------ Liste
@@ -219,6 +221,15 @@ public class ProductsController : CatalogAdminControllerBase
 
             _db.Products.Add(product);
             await _db.SaveChangesAsync();
+
+            // Journal des stocks (partie 8, lot B) : stock de départ de la variante par défaut.
+            var firstVariant = product.Variants.First();
+            if (firstVariant.StockQuantity > 0)
+            {
+                _movements.Record(firstVariant.Id, firstVariant.StockQuantity, StockMovementReason.InitialStock,
+                    userId: User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, note: "Stock initial");
+                await _db.SaveChangesAsync();
+            }
 
             Success($"Produit « {product.Name} » créé. Vous pouvez maintenant ajouter des variantes et des images.");
             return RedirectToAction(nameof(Details), new { id = product.Id });
